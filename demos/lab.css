@@ -1,0 +1,373 @@
+﻿html:has(#lab[open]) {
+  overflow: hidden;
+}
+#lab {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(800px, 96vw);
+  height: min(820px, 94dvh);
+  max-height: 100dvh;
+  max-width: 100%;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#lab[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#lab .bar,
+.line,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#lab .bar,
+.row {
+  justify-content: space-between;
+}
+#lab .bar {
+  background: var(--sun);
+  padding: 16px clamp(16px, 4vw, 32px);
+  flex-wrap: nowrap;
+  touch-action: none;
+  user-select: none;
+}
+#lab .end {
+  background: white;
+  border-top: 1px solid #e4dccf;
+  touch-action: auto;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+#lab h2 {
+  font-size: clamp(22px, 4vw, 30px);
+}
+#lab h3,
+#lab .big {
+  font:
+    700 clamp(23px, 4vw, 32px)/1.08 Fredoka,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+#lab small {
+  font-size: 14px;
+  font-weight: 750;
+}
+#lab .btn {
+  flex: none;
+  padding: 12px 18px;
+  font-size: 16px;
+}
+#lab .desk {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4vw, 32px);
+  scroll-padding: 14px;
+  scrollbar-color: #ad9b88 transparent;
+}
+#lab :focus-visible {
+  outline-offset: 2px;
+  outline-width: 3px;
+}
+#lab .desk:focus-visible {
+  outline-offset: -4px;
+}
+#lab button,
+#lab select,
+#lab input:not([type="range"], [type="checkbox"]) {
+  background: white;
+  border: 1px solid #b9b2b0;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 9px 14px;
+  font:
+    800 16px/1.2 Nunito,
+    sans-serif;
+  color: var(--ink);
+  max-width: 100%;
+}
+#lab button:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: #ffedac;
+  color: var(--ink);
+}
+#lab button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  text-decoration: line-through;
+}
+#lab button[aria-pressed="true"],
+#lab button.primary {
+  background: var(--ink);
+  color: white;
+  border-color: transparent;
+}
+#lab button.primary {
+  background: var(--red);
+}
+#lab .bar button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+}
+#lab label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+#lab input,
+#lab select {
+  accent-color: var(--red);
+  min-width: 0;
+  flex: 1;
+}
+#lab input[type="checkbox"] {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+#lab :is(.desk, .stack) > * + * {
+  margin-top: 16px;
+}
+#lab .sheet {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+}
+#lab .mint {
+  background: #ceefdf;
+}
+#lab .gold {
+  background: #ffe7a0;
+}
+#lab .ink {
+  background: var(--ink);
+  color: white;
+}
+#lab .grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#lab .list > * {
+  padding-block: 12px;
+  border-bottom: 1px solid #dbd3c7;
+}
+#lab .center {
+  text-align: center;
+  justify-content: center;
+}
+#lab .frame {
+  border: 7px solid var(--ink);
+  border-radius: 26px;
+  margin-inline: auto;
+  max-width: 370px;
+  padding: 16px;
+  background: white;
+}
+#lab .shot,
+#lab .art,
+#lab canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  object-fit: cover;
+}
+#lab .shot {
+  aspect-ratio: 2/1;
+}
+#lab .art {
+  stroke: none;
+  fill: currentColor;
+}
+#lab canvas {
+  touch-action: none;
+  background: #f2e5ce;
+  cursor: grab;
+  height: clamp(210px, 34dvh, 350px);
+}
+#lab .bubble {
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 3px;
+  background: white;
+  width: fit-content;
+  max-width: 90%;
+}
+#lab .mine {
+  margin-left: auto;
+  background: var(--sun);
+  border-radius: 18px 18px 3px 18px;
+}
+#lab .board button {
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+}
+#lab .board .target {
+  background: #ffda65;
+}
+#lab .board > div {
+  padding: 10px;
+  min-height: 115px;
+}
+#lab .board button + button {
+  margin-top: 6px;
+}
+#lab .tray {
+  position: absolute;
+  inset: 0 0 0 auto;
+  background: white;
+  width: min(385px, 100%);
+  overflow: auto;
+  padding: 20px;
+  box-shadow: -16px 0 40px #221c3440;
+}
+
+@media (min-width: 650px) {
+  #lab .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  #lab {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #lab .bar:first-child {
+    padding-top: max(18px, env(safe-area-inset-top));
+  }
+  #lab .bar:first-child:before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 45%;
+    width: 10%;
+    height: 4px;
+    background: #221c3466;
+    border-radius: 5px;
+  }
+  #lab .end small {
+    max-width: 47%;
+  }
+  #lab .sheet {
+    padding: 13px;
+  }
+  #lab button {
+    padding: 8px 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lab .appear {
+    animation: appear 0.32s ease-out;
+  }
+  #lab .pulse {
+    animation: pulse 0.55s ease-in-out alternate 7;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+}
+@keyframes pulse {
+  to {
+    transform: scaleY(0.28);
+  }
+}
+#lab canvas {
+  position: static;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#lab #tour canvas {
+  height: clamp(195px, 30dvh, 350px);
+}
+#lab #tour #options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+#lab #tour #options > * {
+  margin: 0;
+}
+#lab #tour #options > div:first-child {
+  width: 100%;
+}
+#lab .end small {
+  font-size: 13px;
+}
+#lab .end .btn {
+  font-size: 15px;
+}
+#lab #goods {
+  padding-bottom: 10px;
+}
+#lab .desk:has(.tray:not([hidden])) {
+  position: relative;
+  overflow: hidden;
+}
+#lab .desk:has(.tray[hidden]) {
+  overflow: auto;
+}
+#lab #calendar:not([hidden]) {
+  display: grid;
+  gap: 14px;
+}
+#lab #calendar[hidden],
+#lab #tour[hidden] {
+  display: none;
+}
+#lab #calendar button {
+  justify-self: start;
+}
+#lab .grid > *,
+#lab .line > * {
+  min-width: 0;
+}
+@media (max-width: 450px) {
+  #lab .frame .grid .sheet {
+    padding: 9px;
+  }
+  #lab .frame .grid h3 {
+    font-size: 18px;
+  }
+  #lab .frame .grid .shot {
+    height: 100%;
+  }
+  #lab .frame .grid button {
+    font-size: 14px;
+    padding: 5px;
+  }
+}
+
+#lab .desk > b,
+#lab .desk > small,
+#lab .stack > b {
+  display: block;
+}
+#lab .line button + button {
+  margin-top: 0;
+}
+#lab .list .line button {
+  margin-top: 5px;
+}
+#lab .list .line p {
+  margin-block: 5px;
+}

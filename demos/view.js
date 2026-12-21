@@ -246,7 +246,7 @@ export async function view({ $, signal }, flat = false) {
       );
     } else {
       const half =
-        (flat ? 5.55 : state.kitchen ? state.wide * 0.53 + 0.85 : 1.75) /
+        (flat ? 3.6 : state.kitchen ? state.wide * 0.53 + 0.85 : 1.75) /
         Math.min(1, ratio);
       Object.assign(ortho, {
         left: -half * ratio,

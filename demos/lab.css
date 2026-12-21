@@ -297,7 +297,7 @@
 }
 
 #lab #tour canvas {
-  height: clamp(195px, 30dvh, 350px);
+  height: clamp(260px, 44dvh, 470px);
 }
 #lab #tour #options {
   display: flex;
@@ -371,3 +371,27 @@
 #lab .list .line p {
   margin-block: 5px;
 }
+.wa{max-width:360px;margin:0 auto;border-radius:34px;border:10px solid #1d1b1a;background:#efe7dd;overflow:hidden;box-shadow:0 24px 50px -20px rgba(0,0,0,.45);display:flex;flex-direction:column;height:min(560px,62vh)}
+.wa-top{display:flex;gap:.6rem;align-items:center;background:#075e54;color:#fff;padding:.7rem .8rem}
+.wa-top small{display:block;opacity:.85;font-size:.75rem}
+.wa-av{width:2.2rem;height:2.2rem;border-radius:50%;background:#f4c542;color:#1d1b1a;display:grid;place-items:center;font-weight:800}
+.wa-log{flex:1;overflow-y:auto;padding:.8rem .7rem;display:flex;flex-direction:column;gap:.35rem;background:#efe7dd radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px) 0 0/14px 14px}
+.wa-day{align-self:center;background:#e1f2fb;color:#4a5b63;font-size:.72rem;padding:.15rem .6rem;border-radius:8px;margin:0 0 .3rem}
+.wa-b{max-width:82%;background:#fff;padding:.45rem .6rem .25rem;border-radius:0 10px 10px 10px;font-size:.92rem;line-height:1.35;margin:0;box-shadow:0 1px 1px rgba(0,0,0,.12);animation:wa-in .22s ease-out}
+.wa-b.me{align-self:flex-end;background:#d9fdd3;border-radius:10px 0 10px 10px}
+.wa-b i{display:block;text-align:right;font-style:normal;font-size:.66rem;color:#667781;margin-top:.1rem}
+.wa-ck{color:#53bdeb}
+.wa-dots{display:flex;gap:4px;padding:.65rem .7rem}
+.wa-dots span{width:7px;height:7px;border-radius:50%;background:#9aa6ac;animation:wa-d 1s infinite}
+.wa-dots span:nth-child(2){animation-delay:.15s}.wa-dots span:nth-child(3){animation-delay:.3s}
+.wa-sug{padding:.4rem .6rem 0;background:#efe7dd;flex-wrap:wrap;gap:.35rem}
+.wa-sug button{background:#fff;border:1px solid #cfd8d3;color:#075e54;border-radius:999px;font-size:.82rem;padding:.35rem .7rem}
+.wa-in{display:flex;gap:.4rem;padding:.5rem .6rem .7rem;background:#efe7dd}
+.wa-in input{flex:1;border:0;border-radius:999px;padding:.6rem .9rem;font:inherit;font-size:16px;background:#fff}
+.wa-in button{width:2.6rem;height:2.6rem;border-radius:50%;border:0;background:#00a884;display:grid;place-items:center;cursor:pointer}
+.wa-in svg{width:1.1rem;height:1.1rem;fill:#fff}
+.wa-in input:focus-visible,.wa-in button:focus-visible,.wa-sug button:focus-visible{outline:3px solid #f4c542;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes wa-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes wa-d{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.wa-b,.wa-dots span{animation:none}}

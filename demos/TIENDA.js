@@ -1,146 +1,203 @@
-﻿// Tienda de ejemplo: una taza 3D. Elegir el esmalte cambia la tienda entera. Añadir y pagar en tres toques.
-const C = [
-  { n: "Arena", bg: "#efe1c6", bg2: "#e2cba3", glaze: "#f1e6d0", ink: "#3d2b14", acc: "#8a6a3f" },
-  { n: "Cielo", bg: "#cfe1f4", bg2: "#a9c6e8", glaze: "#5f93d6", ink: "#10284d", acc: "#24508c" },
-  { n: "Musgo", bg: "#dbe6c7", bg2: "#bccfa0", glaze: "#668a45", ink: "#1e3210", acc: "#3c5a26" },
-  { n: "Teja", bg: "#f7d0b8", bg2: "#eeae8c", glaze: "#c65b34", ink: "#4a1a08", acc: "#8a3416" },
+﻿/* Tienda online de ejemplo: configurador 3D de una lámpara con precio en vivo, carrito y pago simulado.
+   Basado en «lumen-configurator» © 2026 Affif Ariza Adiwijaya, licencia MIT
+   (https://github.com/affifariza04/lumen-configurator). Se conservan su estructura (escena + panel), la lámpara
+   procedural, las opciones y el cálculo de precio; cambian marca, textos (español), moneda y se añade el pago.
+   MIT License — Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+   associated documentation files (the "Software"), to deal in the Software without restriction, subject to the
+   above copyright notice and this permission notice being included in all copies or substantial portions. */
+const OPTIONS = {
+  size: [
+    { id: "s", label: "Pequeña · 38 cm", scale: 0.85, price: 0 },
+    { id: "m", label: "Mediana · 46 cm", scale: 1, price: 40 },
+    { id: "l", label: "Grande · 55 cm", scale: 1.18, price: 85 },
+  ],
+  finish: [
+    { id: "brass", label: "Latón", color: "#B8925A", metalness: 1, roughness: 0.32, price: 60 },
+    { id: "graphite", label: "Grafito", color: "#2B2B2E", metalness: 0.85, roughness: 0.45, price: 30 },
+    { id: "chalk", label: "Tiza", color: "#ECE8E1", metalness: 0, roughness: 0.6, price: 0 },
+  ],
+  shade: [
+    { id: "dome", label: "Cúpula", price: 0 },
+    { id: "cone", label: "Cono", price: 15 },
+    { id: "drum", label: "Tambor", price: 25 },
+  ],
+  fabric: [
+    { id: "linen", label: "Lino natural", color: "#E6DCCB", price: 0 },
+    { id: "terracotta", label: "Terracota", color: "#C46A4B", price: 10 },
+    { id: "sage", label: "Salvia", color: "#9AA88C", price: 10 },
+    { id: "ink", label: "Tinta", color: "#23283A", price: 10 },
+  ],
+};
+const BASE = 149, DIMMER = 29;
+const find = (k, id) => OPTIONS[k].find((o) => o.id === id);
+const money = (n) => `${n.toLocaleString("es-ES")} €`;
+const price = (c) => BASE + find("finish", c.finish).price + find("shade", c.shade).price + find("fabric", c.fabric).price + find("size", c.size).price + (c.dimmer ? DIMMER : 0);
+const items = (c) => [
+  ["Cuerpo de la lámpara", BASE],
+  [find("size", c.size).label, find("size", c.size).price],
+  [find("finish", c.finish).label, find("finish", c.finish).price],
+  [`Pantalla ${find("shade", c.shade).label.toLowerCase()} · ${find("fabric", c.fabric).label.toLowerCase()}`, find("shade", c.shade).price + find("fabric", c.fabric).price],
+  ...(c.dimmer ? [["Regulador táctil", DIMMER]] : []),
 ];
-const SZ = [{ n: "Taza · 250 ml", p: 18 }, { n: "Tazón · 450 ml", p: 24 }];
 const css = `
-.shop{background:radial-gradient(120% 70% at 50% 35%,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);transition:background .6s,color .6s}
-.shop{--bg:#efe1c6;--bg2:#e2cba3;--ink:#3d2b14;--acc:#8a6a3f}
-.sh-top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0;z-index:3}
-.sh-top b{font:900 20px/1 "Inter Tight";letter-spacing:.18em}
-.sh-top small{display:block;font-size:11.5px;font-weight:700;opacity:.65;letter-spacing:.04em;margin-top:3px}
-#lab .shop .cartb{position:relative;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.55);color:var(--ink);display:grid;place-items:center;box-shadow:none}
-.shop .cartb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.shop .cartb i{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:800 12px/20px "Inter Tight";font-style:normal;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.shop .cartb i.on{transform:scale(1)}
-.sh-stage{position:relative;flex:1;min-height:0}
-.sh-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.giant{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 clamp(110px,34vw,170px)/.8 Anton,Impact,sans-serif;color:var(--acc);opacity:.18;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;transition:color .6s}
-.giant.out{animation:gout .35s ease-in forwards}.giant.in{animation:gin .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes gout{to{transform:translate(-50%,-80%);opacity:0}}@keyframes gin{from{transform:translate(-50%,-10%);opacity:0}}
-.peb{position:absolute;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:var(--acc);opacity:.55;transition:background .6s;animation:bob 5s ease-in-out infinite;pointer-events:none}
-.peb.a{width:22px;height:18px;left:12%;top:22%}.peb.b{width:14px;height:12px;right:14%;top:16%;animation-delay:-1.4s}.peb.c{width:30px;height:24px;right:10%;top:58%;animation-delay:-2.6s}.peb.d{width:16px;height:13px;left:16%;top:64%;animation-delay:-3.3s}.peb.e{width:10px;height:9px;left:46%;top:10%;animation-delay:-.7s}
-@keyframes bob{50%{transform:translateY(-14px) rotate(14deg)}}
-.sh-panel{position:relative;z-index:3;padding:0 18px 18px;display:grid;gap:12px}
-.sh-name{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.sh-name h3{font:800 26px/1 "Inter Tight"!important;letter-spacing:-.03em}
-.sh-name b{font:800 24px/1 "Inter Tight";transition:color .6s}
-.sh-name small{display:block;font-size:11px;font-weight:700;opacity:.6;text-align:right}
-.sw{display:flex;gap:12px;align-items:center}
-#lab .shop .sw button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 1.5px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
-#lab .shop .sw button[aria-pressed="true"]{transform:scale(1.15);box-shadow:0 0 0 2.5px var(--ink)}
-.sw span{margin-left:auto;font-weight:800;font-size:15px}
-.seg{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px}
-#lab .shop .seg button{min-height:44px;padding:6px;border-radius:12px;border:0;background:rgba(255,255,255,.5);color:var(--ink);font:700 13.5px/1.1 "Inter Tight"!important;box-shadow:none}
-#lab .shop .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.qty{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.5);border-radius:12px;padding:0 4px}
-#lab .shop .qty button{width:34px;min-height:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--ink);font:800 20px/1 "Inter Tight"!important;box-shadow:none}
-.qty output{font-weight:800}
-#lab .shop .cta{background:var(--ink)}
-.shop .sheet .line2{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-weight:700}
-.shop .sheet .dot{width:28px;height:28px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:10px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
-.shop .sheet .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-#lab .shop .sheet .opts button{min-height:56px;border-radius:14px;border:0;background:#f2f2f2;color:#111;font:700 14px/1.15 "Inter Tight"!important;box-shadow:none;text-align:left;padding:8px 12px}
-#lab .shop .sheet .opts button[aria-pressed="true"]{background:#111;color:#fff}
-.shop .sheet .tot{display:flex;justify-content:space-between;font:800 20px/1 "Inter Tight";margin:4px 0 14px}
-.shop .sheet small{display:block;text-align:center;margin-top:10px;color:#777;font-size:12px}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif-italic.woff2) format("woff2");font-display:swap}
+.lu{--bg:#F6F3EE;--ink:#18171A;--mute:#6f695f;--line:#E3DDD3;--acc:#9a7440;--serif:"Instrument Serif",Georgia,serif;display:grid;grid-template-columns:1fr 400px;overflow-wrap:normal;word-break:normal;background:var(--bg);color:var(--ink);font-family:"Inter Tight",system-ui,sans-serif;overflow:hidden}
+.lu .stage{position:relative;overflow:hidden;min-height:0}
+.lu canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+.lu .brand{position:absolute;left:22px;top:18px;display:flex;flex-direction:column;pointer-events:none}
+.lu .brand b{font:400 34px/1 var(--serif)}
+.lu .brand span{font-size:12.5px;color:var(--mute);margin-top:4px}
+.lu.lit .brand b{color:#F3EDE4}.lu.lit .brand span,.lu.lit .hint{color:#A79E91}
+.lu .tools{position:absolute;right:16px;top:16px;display:flex;gap:8px}
+#lab .lu .tools button{height:40px;min-height:0;padding:0 16px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.75);backdrop-filter:blur(8px);font:600 13px "Inter Tight"!important;color:var(--ink);box-shadow:none}
+#lab .lu .tools .light{background:var(--ink);color:#fff;border-color:var(--ink)}
+#lab .lu.lit .tools .light{background:#FFD29A;color:#2A1D0B;border-color:#FFD29A}
+.lu .hint{position:absolute;left:22px;bottom:16px;font-size:12px;color:var(--mute)}
+.lu .panel{background:#fff;border-left:1px solid var(--line);padding:24px 22px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;min-height:0}
+.lu .panel h3{font:400 38px/1 var(--serif)!important;letter-spacing:0}
+.lu .panel h3 em{color:var(--acc)}
+.lu fieldset{border:0;padding:0;margin:0}
+.lu legend{font-size:12px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.lu .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lu .opts.fabric{grid-template-columns:repeat(2,1fr)}
+#lab .lu .opts button{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 13px/1.15 "Inter Tight"!important;text-align:left;box-shadow:none;transition:border-color .15s}
+#lab .lu .opts button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lu .opts i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lu .opts span{flex:1}
+.lu .opts em{font-style:normal;flex:none;color:var(--mute);font-size:11.5px}
+.lu .switch{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
+.lu .switch input{width:20px;height:20px;accent-color:var(--ink)}
+.lu .switch em{font-style:normal;color:var(--mute)}
+.lu .summary{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.lu .items{list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute);padding:0;margin:0}
+.lu .items li{display:flex;justify-content:space-between;gap:12px}
+.lu .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.lu .total b{font:400 36px/1 var(--serif)}
+.lu .total small{font-size:11px;color:var(--mute)}
+#lab .lu .buy{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 15px "Inter Tight"!important;box-shadow:none}
+.lu .ship{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
+.lu .sheet{color:#18171A}
+.lu .sheet .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-size:14px}
+.lu .sheet .chips{margin:12px 0}
+#lab .lu .sheet .chip{background:#f2f2f2;color:#111}
+#lab .lu .sheet .chip[aria-pressed="true"]{background:#111;color:#fff}
+.lu .sheet .tot{display:flex;justify-content:space-between;font:400 30px/1 var(--serif);margin:6px 0 12px}
+.lu .sheet small{display:block;text-align:center;margin-top:8px;color:#777;font-size:12px}
+.lu .fake{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e6e6e6;border-radius:12px;font-size:14px;color:#555}
+.lu .fake b{flex:1;color:#111}
+@media (max-width:860px){
+  .lu{grid-template-columns:1fr;grid-template-rows:46% 54%}
+  .lu .panel{border-left:0;border-top:1px solid var(--line);padding:16px 14px 14px;gap:14px}
+  .lu .panel h3{font-size:30px!important}
+  .lu .tools{top:auto;bottom:12px;right:12px}.lu .hint{display:none}
+  .lu .brand{left:14px;top:12px}.lu .brand b{font-size:28px}
+}
 `;
 export default async function ({ root, show, $, on, later, signal }) {
-  const s = { c: 0, z: 0, q: 1, del: 0, n: 0 };
-  show(`<style>${css}</style><div class="app shop">
-  <div class="sh-top"><div><b>BARRO</b><small>Taller de cerámica · tienda de ejemplo</small></div><button class="cartb" data-do="cart" aria-label="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i>0</i></button></div>
-  <div class="sh-stage"><span class="giant">ARENA</span><i class="peb a"></i><i class="peb b"></i><i class="peb c"></i><i class="peb d"></i><i class="peb e"></i><canvas aria-label="Taza en 3D. Arrastra para girarla"></canvas></div>
-  <div class="sh-panel">
-    <div class="sh-name"><h3>Taza «<span class="cn">Arena</span>»</h3><div><b class="pr">18 €</b><small>precio de ejemplo</small></div></div>
-    <div class="sw" role="group" aria-label="Esmalte">${C.map((c, i) => `<button data-do="c${i}" aria-label="Esmalte ${c.n}" aria-pressed="${i === 0}" style="background:${c.glaze}"></button>`).join("")}<span class="cn2">Arena</span></div>
-    <div class="seg">${SZ.map((z, i) => `<button data-do="z${i}" aria-pressed="${i === 0}">${z.n}</button>`).join("")}<div class="qty"><button data-do="minus" aria-label="Quitar una">−</button><output aria-live="polite">1</output><button data-do="plus" aria-label="Añadir una">+</button></div></div>
-    <button class="cta" data-do="add">Añadir al carrito</button>
-  </div>
+  let state = { finish: "brass", shade: "dome", fabric: "linen", size: "m", dimmer: true }, lit = false, del = 0;
+  const groups = [["size", "Tamaño"], ["finish", "Acabado"], ["shade", "Pantalla"], ["fabric", "Tela"]];
+  show(`<style>${css}</style><div class="app lu">
+  <section class="stage">
+    <canvas aria-label="Vista 3D de la lámpara configurada. Arrastra para girarla"></canvas>
+    <header class="brand"><b>Lumbre</b><span>Lámpara de mesa hecha por encargo · tienda de ejemplo</span></header>
+    <div class="tools"><button class="light" data-do="light">Encender</button></div>
+    <p class="hint">Arrastra para girar · rueda para acercar</p>
+  </section>
+  <aside class="panel">
+    <h3>Diseña <em>tu lámpara</em></h3>
+    <div>${groups.map(([k, t]) => `<fieldset><legend>${t}</legend><div class="opts ${k}">${OPTIONS[k].map((o) => `<button data-do="${k}:${o.id}">${o.color ? `<i style="background:${o.color}"></i>` : ""}<span>${o.label}</span>${o.price ? `<em>+${money(o.price)}</em>` : ""}</button>`).join("")}</div></fieldset>`).join('<div style="height:14px"></div>')}</div>
+    <label class="switch"><input class="dim" type="checkbox" checked><span>Regulador táctil <em>+${money(DIMMER)}</em></span></label>
+    <div class="summary"><ul class="items"></ul><div class="total"><span>Total <small>· precio de ejemplo</small></span><b class="tt"></b></div><button class="buy" data-do="buy">Añadir al carrito</button><p class="ship">Hecha a mano en 10–14 días · envío gratis (ejemplo)</p></div>
+  </aside>
   <div class="sheet" aria-live="polite"></div>
 </div>`);
-  const app = $(".shop"), giant = $(".giant"), sheet = $(".sheet"), badge = $(".cartb i");
-  const total = () => SZ[s.z].p * s.q;
-  let mug = { glaze() {}, size() {} };
-  function theme() {
-    const c = C[s.c];
-    app.style.setProperty("--bg", c.bg); app.style.setProperty("--bg2", c.bg2); app.style.setProperty("--ink", c.ink); app.style.setProperty("--acc", c.acc);
-    $(".cn").textContent = c.n; $(".cn2").textContent = c.n; $(".pr").textContent = total() + " €";
-    root.querySelectorAll(".sw button").forEach((b, i) => b.setAttribute("aria-pressed", i === s.c));
-    root.querySelectorAll(".seg > button").forEach((b, i) => b.setAttribute("aria-pressed", i === s.z));
-    $(".qty output").textContent = s.q;
+  const app = $(".lu"), sheet = $(".sheet"), lab = root.closest("#lab");
+  lab?.classList.add("wide"); signal.addEventListener("abort", () => lab?.classList.remove("wide"), { once: true });
+  let lamp = null;
+  function render() {
+    lamp?.apply(state, lit);
+    root.querySelectorAll(".opts button").forEach((b) => { const [k, v] = b.dataset.do.split(":"); b.setAttribute("aria-pressed", String(state[k] === v)); });
+    $(".dim").checked = state.dimmer;
+    $(".tt").textContent = money(price(state));
+    $(".items").innerHTML = items(state).map(([l, p]) => `<li><span>${l}</span><span>${p ? "+" + money(p) : "incl."}</span></li>`).join("");
+    app.classList.toggle("lit", lit);
+    $(".light").textContent = lit ? "Apagar" : "Encender";
   }
-  function word() {
-    giant.classList.remove("in"); giant.classList.add("out");
-    later(() => { giant.textContent = C[s.c].n.toUpperCase(); giant.classList.remove("out"); void giant.offsetWidth; giant.classList.add("in"); }, 330);
-  }
-  function openSheet() {
-    const c = C[s.c];
-    sheet.innerHTML = `<span class="grab"></span><h4>Tu pedido</h4>
-      <div class="line2"><span><i class="dot" style="background:${c.glaze}"></i>${SZ[s.z].n.split(" ·")[0]} «${c.n}» × ${s.q}</span><span>${total()} €</span></div>
-      <div class="opts"><button data-do="d0" aria-pressed="${s.del === 0}">Recoger en el taller<br><small style="margin:0;text-align:left">Gratis</small></button><button data-do="d1" aria-pressed="${s.del === 1}">Envío a casa<br><small style="margin:0;text-align:left">4 € · ejemplo</small></button></div>
-      <div class="tot"><span>Total</span><span>${total() + (s.del ? 4 : 0)} €</span></div>
-      <button class="cta" data-do="pay">Pagar ${total() + (s.del ? 4 : 0)} €</button><small>Pago de ejemplo: no se cobra nada.</small>`;
+  function cart() {
+    const t = price(state) + (del ? 6 : 0);
+    sheet.innerHTML = `<span class="grab"></span><h4>Tu carrito</h4>
+      ${items(state).map(([l, p]) => `<div class="row"><span>${l}</span><span>${p ? money(p) : "incl."}</span></div>`).join("")}
+      <div class="chips"><button class="chip" data-do="del0" aria-pressed="${!del}">Envío gratis · 10–14 días</button><button class="chip" data-do="del1" aria-pressed="${!!del}">Urgente · +6 €</button></div>
+      <div class="fake"><span>💳</span><b>Tarjeta de ejemplo</b><span>•••• 4242</span></div>
+      <div class="tot" style="margin-top:12px"><span>Total</span><span>${money(t)}</span></div>
+      <button class="cta" data-do="pay">Pagar ${money(t)}</button><small>Pago de ejemplo: no se cobra nada.</small>`;
     sheet.classList.add("on");
   }
   on((id, b) => {
-    if (id[0] === "c" && id.length === 2) { if (+id[1] === s.c) return; s.c = +id[1]; theme(); word(); mug.glaze(C[s.c].glaze); }
-    else if (id[0] === "z") { s.z = +id[1]; theme(); mug.size(s.z); }
-    else if (id === "plus") { s.q = Math.min(9, s.q + 1); theme(); }
-    else if (id === "minus") { s.q = Math.max(1, s.q - 1); theme(); }
-    else if (id === "add") { s.n += s.q; badge.textContent = s.n; badge.classList.add("on"); badge.animate?.([{ transform: "scale(1.6)" }, { transform: "scale(1)" }], 400); openSheet(); }
-    else if (id === "cart") { if (s.n) openSheet(); else b.animate?.([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "none" }], 260); }
-    else if (id === "d0" || id === "d1") { s.del = +id[1]; openSheet(); }
-    else if (id === "pay") {
-      b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-      later(() => { sheet.innerHTML = `<div class="ok"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg><h4>Pedido de ejemplo recibido</h4><p>Te avisaremos cuando tu taza «${C[s.c].n}» esté lista para ${s.del ? "enviar" : "recoger"}.</p></div><button class="cta" data-do="again">Seguir mirando</button>`; }, 900);
-    }
-    else if (id === "again") { sheet.classList.remove("on"); }
+    if (id.includes(":")) { const [k, v] = id.split(":"); state = { ...state, [k]: v }; render(); }
+    else if (id === "light") { lit = !lit; render(); }
+    else if (id === "buy") cart();
+    else if (id === "del0" || id === "del1") { del = +id[3]; cart(); }
+    else if (id === "pay") { b.disabled = true; b.innerHTML = '<span class="spin"></span>'; later(() => (sheet.innerHTML = `<div class="ok"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg><h4>Pedido de ejemplo recibido</h4><p>Tu lámpara ${find("finish", state.finish).label.toLowerCase()} con pantalla ${find("shade", state.shade).label.toLowerCase()} entra en el taller hoy. Te avisamos al enviarla.</p></div><button class="cta" data-do="close">Seguir diseñando</button>`), 1000); }
+    else if (id === "close") sheet.classList.remove("on");
   });
-  try { mug = await mug3d($("canvas"), signal); } catch { $(".sh-stage canvas").outerHTML = '<p style="position:absolute;inset:auto 0 40%;text-align:center">Activa WebGL para ver la taza en 3D.</p>'; }
-  app.dataset.ready = "true";
+  $(".dim").addEventListener("change", (e) => { state = { ...state, dimmer: e.target.checked }; render(); });
+  render();
+  try { lamp = await scene3d($("canvas"), signal); } catch { $(".stage").insertAdjacentHTML("beforeend", '<p style="position:absolute;inset:auto 0 45%;text-align:center">Activa WebGL para ver la lámpara en 3D.</p>'); }
+  if (signal.aborted) return;
+  render(); app.dataset.ready = "true";
 }
 
-async function mug3d(canvas, signal) {
+async function scene3d(canvas, signal) {
   const T = await import("../vendor/three.js");
-  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 50);
-  cam.position.set(0, 1.5, 8); cam.lookAt(0, 0.72, 0);
-  const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
-  const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; scene.add(key, new T.AmbientLight(0xffffff, 0.35));
-  const prof = [[0, 0], [0.82, 0], [0.9, 0.04], [0.93, 0.15], [0.95, 0.9], [0.98, 1.38], [1.01, 1.5], [0.97, 1.53], [0.9, 1.42], [0.87, 0.95], [0.84, 0.16], [0, 0.12]].map(([x, y]) => new T.Vector2(x, y));
-  const glaze = new T.MeshPhysicalMaterial({ color: "#f1e6d0", roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const clay = new T.MeshStandardMaterial({ color: "#c8a27a", roughness: 0.95 });
-  const g = new T.Group(), body = new T.Mesh(new T.LatheGeometry(prof, 96), glaze);
-  const handle = new T.Mesh(new T.TorusGeometry(0.42, 0.1, 24, 64, Math.PI * 1.15), glaze);
-  handle.position.set(0.95, 0.78, 0); handle.rotation.z = -Math.PI * 0.575;
-  const foot = new T.Mesh(new T.CylinderGeometry(0.82, 0.8, 0.06, 64), clay); foot.position.y = 0.01;
-  [body, handle, foot].forEach((m) => { m.castShadow = true; g.add(m); });
-  const floor = new T.Mesh(new T.CircleGeometry(4, 48), new T.ShadowMaterial({ opacity: 0.22 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-  scene.add(g, floor);
-  let target = new T.Color("#f1e6d0"), sx = 1, sy = 1, tsx = 1, tsy = 1, rot = -0.6, vel = 0.004, drag = null, spin = 0, raf;
-  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 38 : 30; cam.updateProjectionMatrix(); }
-  const ro = new ResizeObserver(size); ro.observe(canvas); size();
-  canvas.onpointerdown = (e) => { drag = [e.clientX, rot]; canvas.setPointerCapture(e.pointerId); };
-  canvas.onpointermove = (e) => { if (drag) rot = drag[1] + (e.clientX - drag[0]) * 0.012; };
-  canvas.onlostpointercapture = () => (drag = null);
-  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function loop() {
-    raf = requestAnimationFrame(loop);
-    if (!drag && !RM) rot += vel;
-    if (spin > 0) { rot += spin * 0.12; spin *= 0.9; if (spin < 0.01) spin = 0; }
-    glaze.color.lerp(target, 0.08);
-    sx += (tsx - sx) * 0.12; sy += (tsy - sy) * 0.12;
-    g.scale.set(sx, sy, sx); g.rotation.y = rot; g.position.y = RM ? 0 : Math.sin(performance.now() / 900) * 0.04;
-    R.render(scene, cam);
-  }
-  loop();
-  signal.addEventListener("abort", () => { cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); R.forceContextLoss(); }, { once: true });
-  return {
-    glaze(c) { target = new T.Color(c); spin = 1; },
-    size(i) { tsx = i ? 1.22 : 1; tsy = i ? 0.92 : 1; spin = 0.6; },
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping;
+  const scene = new T.Scene(); scene.background = new T.Color("#EFEAE2");
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new T.RoomEnvironment(), 0.04).texture;
+  const camera = new T.PerspectiveCamera(32, 1, 0.01, 20); camera.position.set(1.15, 0.62, 1.45);
+  const controls = new T.OrbitControls(camera, canvas);
+  controls.target.set(0, 0.3, 0); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 2.4; controls.maxPolarAngle = Math.PI * 0.49; controls.enablePan = false;
+  controls.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; controls.autoRotateSpeed = 0.8;
+  canvas.addEventListener("pointerdown", () => (controls.autoRotate = false), { once: true });
+  const key = new T.DirectionalLight("#ffffff", 1.4); key.position.set(1.2, 2, 1); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1 });
+  scene.add(key, new T.HemisphereLight("#ffffff", "#d8cfc2", 0.5));
+  const floor = new T.Mesh(new T.CircleGeometry(3, 64), new T.ShadowMaterial({ opacity: 0.18 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const lathe = (pts, seg = 96) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), seg);
+  const SHADES = {
+    dome: Array.from({ length: 24 }, (_, i) => { const a = (i / 23) * Math.PI * 0.5; return [0.06 + 0.2 * Math.sin(a), 0.2 * Math.cos(a)]; }).reverse(),
+    cone: [[0.07, 0.2], [0.22, 0]],
+    drum: [[0.17, 0.19], [0.18, 0]],
   };
+  const metal = new T.MeshStandardMaterial(), fabric = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.9 });
+  const inner = new T.MeshStandardMaterial({ side: T.BackSide, emissive: new T.Color("#FFD9A0"), color: "#FFF4E0" });
+  const bulb = new T.PointLight("#FFD29A", 0, 3, 1.6); bulb.position.y = 0.47; bulb.castShadow = true;
+  const group = new T.Group(), shade = new T.Group(), body = new T.Group();
+  const base = new T.Mesh(lathe([[0, 0], [0.12, 0], [0.125, 0.006], [0.122, 0.018], [0.03, 0.026], [0.012, 0.03], [0, 0.03]]), metal);
+  const stem = new T.Mesh(new T.CylinderGeometry(0.008, 0.009, 0.36, 32), metal); stem.position.y = 0.21;
+  const neck = new T.Mesh(lathe([[0, 0], [0.02, 0], [0.022, 0.02], [0.014, 0.05], [0, 0.05]]), metal); neck.position.y = 0.39;
+  const knob = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.012, 32), metal); knob.rotation.z = Math.PI / 2; knob.position.set(0.024, 0.42, 0);
+  [base, stem, neck, knob].forEach((m) => { m.castShadow = true; m.receiveShadow = true; body.add(m); });
+  group.add(body, shade, bulb); scene.add(group);
+  function apply(c, on) {
+    const f = find("finish", c.finish);
+    metal.color.set(f.color); metal.metalness = f.metalness; metal.roughness = f.roughness;
+    fabric.color.set(find("fabric", c.fabric).color);
+    shade.clear();
+    const g = lathe(SHADES[c.shade]);
+    const outer = new T.Mesh(g, fabric); outer.castShadow = true;
+    const inside = new T.Mesh(g, inner); inside.scale.setScalar(0.985);
+    const rim = new T.Mesh(new T.TorusGeometry(SHADES[c.shade][SHADES[c.shade].length - 1][0], 0.0025, 8, 96), metal); rim.rotation.x = Math.PI / 2;
+    shade.add(outer, inside, rim); shade.position.y = 0.4;
+    group.scale.setScalar(find("size", c.size).scale);
+    inner.emissiveIntensity = on ? 1.4 : 0; bulb.intensity = on ? 1.6 : 0;
+    scene.background.set(on ? "#2A2622" : "#EFEAE2"); key.intensity = on ? 0.15 : 1.4;
+  }
+  function resize() { const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize();
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+  signal.addEventListener("abort", () => { renderer.setAnimationLoop(null); ro.disconnect(); controls.dispose(); renderer.dispose(); renderer.forceContextLoss(); }, { once: true });
+  return { apply };
 }

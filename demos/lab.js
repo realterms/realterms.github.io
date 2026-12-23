@@ -89,7 +89,7 @@ export async function openDemo(card, button) {
     if (signal.aborted) return;
     d.style.visibility = "";
     d.querySelector("button").focus();
-    const dev = { PISO: "app", TIENDA: "app", RESPUESTA: "app", CITAS: "app", CARTA: "phone", LANDING: "phone", TELEFONO: "phone", WEB: "laptop", PRESUPUESTO: "laptop", CRM: "laptop", DATOS: "laptop", AUTO: "laptop", AGENDA: "laptop", GOOGLE: "laptop" }[key];
+    const dev = { PISO: "app", TIENDA: "app", RESPUESTA: "app", CITAS: "app", CARTA: "app", LANDING: "phone", TELEFONO: "phone", WEB: "laptop", PRESUPUESTO: "laptop", CRM: "laptop", DATOS: "laptop", AUTO: "laptop", AGENDA: "laptop", GOOGLE: "laptop" }[key];
     if (dev) d.dataset.dev = dev;
     celebrate(root, signal);
     const mod = await import("./" + key + ".js");

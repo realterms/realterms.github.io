@@ -18,7 +18,7 @@ const SERVICES = [
 ];
 const HOLIDAYS = ["01-01", "01-06", "12-25"];
 const NAMES = ["Ana López", "Javier Ruiz", "Marta Sanz", "Pablo Ortega", "Elena Vidal", "Sergio Mora", "Carmen Soler", "David Peris", "Laura Bosch", "Andrés Cano", "Nuria Gil", "Raúl Ibáñez", "Silvia Roca", "Hugo Martín"];
-const G0 = 480, G1 = 1230, QH = 16; // rejilla 8:00-20:30, 16 px por cuarto de hora
+const G0 = 480, G1 = 1230, QH_TOUCH = 16, QH_DESK = 12; // rejilla 8:00-20:30; px por cuarto de hora
 
 const today = () => iso(new Date());
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
@@ -132,13 +132,16 @@ const css = `#lab .ux.ux.ux.cx{
 .cx-corner{position:sticky;left:0;top:0;z-index:7;border-left:0}
 .cx-gut{position:sticky;left:0;z-index:5;background:var(--ux-card);height:var(--h);margin-top:0}
 .cx-gut span{position:absolute;right:var(--ux-2);transform:translateY(-50%);font-size:11px;color:var(--ux-mute);font-variant-numeric:tabular-nums}
-.cx-col{position:relative;height:var(--h);border-left:1px solid var(--ux-line);background:repeating-linear-gradient(to bottom,transparent 0 ${QH * 4 - 1}px,var(--ux-line) ${QH * 4 - 1}px ${QH * 4}px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cx-col{position:relative;height:var(--h);border-left:1px solid var(--ux-line);background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--q) * 4 - 1px),var(--ux-line) calc(var(--q) * 4 - 1px) calc(var(--q) * 4));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cx-off{position:absolute;left:0;right:0;background:rgba(120,120,110,.07);pointer-events:none}
 .cx-ap,.cx-bk,.cx-sel{position:absolute;left:3px;right:3px;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;overflow:hidden;padding:2px 6px;border-radius:6px;text-align:left;font-size:12px;line-height:1.25;z-index:2}
 .cx-ap{background:var(--bg);color:var(--fg);border:0;border-left:3px solid var(--fg);cursor:grab}
 .cx-ap:hover:not(:disabled){background:var(--bg);color:var(--fg);filter:brightness(.96)}
 .cx-ap b,.cx-ap span,.cx-bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
 .cx-ap b{font-weight:600}
+.cx-ap.cx-1{flex-direction:row;align-items:center;gap:6px;padding-block:0}
+.cx-ap.cx-1 b{flex:0 1 auto;min-width:0}
+.cx-ap.cx-1 span{flex:none;font-size:11px}
 .cx-ap.cx-new{box-shadow:0 0 0 2px var(--ux-acc),0 4px 14px rgba(31,111,92,.35);z-index:3;animation:cx-glow 1.2s ease-in-out 3}
 .cx-ap i{position:absolute;right:3px;top:2px;padding:0 5px;border-radius:999px;background:var(--ux-acc);color:#fff;font-style:normal;font-size:10px;font-weight:600}
 .cx-ap.cx-drag{z-index:8;cursor:grabbing;box-shadow:var(--ux-sh2);opacity:.92;transition:none}
@@ -204,6 +207,47 @@ const css = `#lab .ux.ux.ux.cx{
 .cx-sv{grid-template-columns:1fr 1fr}
 .cx-sv b{grid-column:1/-1}
 }}
+@container (max-width:600px){
+#lab .ux.ux.ux.cx{
+.cx-folded .cx-info{padding-block:var(--ux-2)}
+.cx-folded .cx-studio,.cx-folded .cx-x{display:none}
+.cx-folded .cx-info h3{font-size:15px}
+.cx-folded .cx-cal{padding-block:var(--ux-2)}
+.cx-folded .cx-mhead{margin:0}
+.cx-folded .cx-dow span{padding:2px 0}
+.cx-folded .cx-wk{margin-top:0}
+.cx-folded .cx-d{aspect-ratio:auto;height:44px}
+.cx-month-btn{min-height:44px;padding:0 var(--ux-3);font-size:13px;margin-right:var(--ux-1)}
+.cx-folded .cx-slots{padding:var(--ux-2) var(--ux-4) var(--ux-4)}
+.cx-folded .cx-slin h4{margin:0}
+.cx-folded .cx-slin h5{margin:var(--ux-2) 0 var(--ux-1)}
+.cx-folded .cx-times{grid-template-columns:repeat(4,1fr);gap:6px}
+.cx-folded .cx-times>button{padding:0}
+.cx-folded .cx-slin{animation:ux-fade var(--ux-t2)}
+.cx-days{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--ux-1);padding:var(--ux-2) var(--ux-3);background:var(--ux-card);border-bottom:1px solid var(--ux-line);flex:none}
+.cx-days button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;min-width:0;padding:4px 0;font-size:12px;line-height:1.2}
+.cx-days button b{font-size:16px;font-weight:600}
+.cx-days button i{width:5px;height:5px;border-radius:50%}
+.cx-days button i.cx-dot{background:currentColor}
+.cx-days button.cx-is-today{color:var(--ux-acc);border-color:var(--ux-acc)}
+.cx-days button[aria-pressed=true]{background:var(--ux-acc);border-color:var(--ux-acc);color:#fff}
+.cx-dlist{flex:1;min-height:0;overflow:auto;padding:var(--ux-2) var(--ux-3) var(--ux-4);background:var(--ux-bg)}
+.cx-dlist h5{display:flex;align-items:center;gap:var(--ux-2);margin:var(--ux-3) 0 var(--ux-2);font-size:13.5px;font-weight:600}
+.cx-dlist h5 .cx-av{width:28px;height:28px;font-size:11px}
+.cx-dlist h5 small{margin-left:auto;color:var(--ux-mute);font-weight:500}
+.cx-dlist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cx-li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--ux-3);width:100%;min-height:56px;padding:var(--ux-2) var(--ux-3);text-align:left;border-left:4px solid var(--fg)}
+.cx-li time{font-weight:600;font-variant-numeric:tabular-nums}
+.cx-li time small,.cx-li span small{display:block;color:var(--ux-mute);font-weight:400;font-size:12px}
+.cx-li span{min-width:0}
+.cx-li span b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-st{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--ux-soft);color:var(--ux-text)}
+.cx-st.cx-st-new{background:var(--ux-acc);color:#fff}
+.cx-st.cx-st-now{background:#fdecc8;color:#7a4a06}
+.cx-st.cx-st-past{color:var(--ux-mute)}
+.cx-st.cx-st-next{background:var(--ux-acc-s);color:var(--ux-acc)}
+.cx-dlist .ux-empty{padding-top:var(--ux-6)}
+}}
 @keyframes cx-pop{from{transform:scale(.4);opacity:0}}
 @keyframes cx-draw{from{stroke-dashoffset:30}}
 @keyframes cx-glow{50%{box-shadow:0 0 0 5px rgba(31,111,92,.35)}}`;
@@ -212,7 +256,7 @@ export default async function ({ root, show, on, later, signal }) {
   const head = await styles(root, signal);
   if (signal.aborted) return;
   const db = store(KEY, seed, (d) => d.v === 1 && d.appts && (day(today()) - day(d.made)) / 864e5 < 7);
-  const fresh = () => ({ mode: "cliente", step: 0, cat: "Todos", svc: null, pro: null, date: null, month: today().slice(0, 7), pick: null, time: null, form: {}, errors: {}, note: "", mine: null, moving: false, loading: false,
+  const fresh = () => ({ mode: "cliente", step: 0, cat: "Todos", svc: null, pro: null, date: null, month: today().slice(0, 7), pick: null, time: null, fold: false, form: {}, errors: {}, note: "", mine: null, moving: false, loading: false,
     view: "dia", bdate: today(), settings: false, news: null });
   let ui = fresh();
 
@@ -262,7 +306,7 @@ export default async function ({ root, show, on, later, signal }) {
       ${s ? `<span>${icon("clock")}${s.d} min</span><span>${icon("euro")}${eur(s.p)} · precio de ejemplo</span>` : `<span>${icon("users")}${BIZ.sub}</span>`}
       ${ui.pro ? `<span>${icon("user")}${p ? p.n : "Cualquiera disponible"}</span>` : ""}
       ${ui.time != null && ui.step === 3 ? `<span>${icon("calendar")}${long(ui.date)}, ${hm(ui.time)}</span>` : ""}
-      <span>${icon("pin")}${BIZ.addr}</span><span>${icon("globe")}Europe/Madrid</span></div></aside>`;
+      <span class="cx-x">${icon("pin")}${BIZ.addr}</span><span class="cx-x">${icon("globe")}Europe/Madrid</span></div></aside>`;
   }
   const STEPS = ["Servicio", "Profesional", "Fecha y hora", "Tus datos"];
   const steps = () => `<ol class="cx-steps" aria-label="Pasos de la reserva">${STEPS.map((n, i) => `<li>${i ? icon("right") : ""}<button data-do="s-${i}" ${i === ui.step ? 'aria-current="step"' : ""} ${i > ui.step ? "disabled" : ""}>${n}</button></li>`).join("")}</ol>`;
@@ -277,27 +321,35 @@ export default async function ({ root, show, on, later, signal }) {
       <button class="cx-row" data-do="p-any" aria-pressed="${ui.pro === "any"}"><span class="cx-av" style="--bg:var(--ux-soft);--fg:var(--ux-text)">${icon("users")}</span><span class="cx-grow"><b>Cualquiera disponible</b><small>Más horas para elegir</small></span>${icon("right")}</button>
       ${PROS.filter((p) => p.sv.includes(ui.svc)).map((p) => `<button class="cx-row" data-do="p-${p.id}" aria-pressed="${ui.pro === p.id}">${av(p)}<span class="cx-grow"><b>${p.n}</b><small>${p.r}</small></span>${icon("right")}</button>`).join("")}</div></div>`;
   }
+  const DOW = `<div class="cx-dow" role="row">${["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map((d) => `<span role="columnheader">${d}</span>`).join("")}</div>`;
+  const folded = () => ui.fold && !ui.loading && !!ui.date && phone();
+  const canWeek = (dir) => (dir < 0 ? monday(ui.date) > today() : addDays(monday(ui.date), 7).slice(0, 7) <= lastMonth());
   function calendar() {
+    const fold = folded();
+    if (fold) ui.month = ui.date.slice(0, 7);
     const [y, m] = ui.month.split("-").map(Number), first = `${ui.month}-01`;
     const n = new Date(y, m, 0).getDate(), lead = (day(first).getDay() + 6) % 7;
     const cells = Array(lead).fill("");
     for (let i = 0; i < n; i++) cells.push(addDays(first, i));
     for (let i = 0; cells.length % 7 || cells.length < 35; i++) cells.push(ui.month < lastMonth() ? addDays(first, n + i) : "");
-    const free = new Set(cells.filter((d) => d && slots(d).length));
-    const tab = ui.date?.startsWith(ui.month) ? ui.date : [...free][0] || first;
+    const shown = fold ? Array.from({ length: 7 }, (_, i) => addDays(monday(ui.date), i)) : cells;
+    const free = new Set(shown.filter((d) => d && d.slice(0, 7) <= lastMonth() && slots(d).length));
+    const tab = fold || ui.date?.startsWith(ui.month) ? ui.date : [...free][0] || first;
     const cell = (d) => {
       if (!d) return `<div role="gridcell"></div>`;
       if (ui.loading) return `<div role="gridcell" class="cx-d ux-skel"></div>`;
       const ok = free.has(d);
-      const nx = !d.startsWith(ui.month), mk = nx && d.endsWith("-01") ? `<small class="cx-mk">${fmt(d, { month: "short" }).replace(".", "").toUpperCase()}</small>` : "";
+      const nx = !d.startsWith(ui.month), mk = (nx || fold) && d.endsWith("-01") ? `<small class="cx-mk">${fmt(d, { month: "short" }).replace(".", "").toUpperCase()}</small>` : "";
       return `<div role="gridcell"><button class="cx-d${d === today() ? " cx-today" : ""}${nx ? " cx-nx" : ""}" data-do="d-${d}" tabindex="${d === tab ? 0 : -1}" aria-selected="${d === ui.date}" aria-disabled="${!ok}" aria-label="${long(d)} de ${y}${d === today() ? ", hoy" : ""}, ${ok ? "con huecos" : "sin huecos"}">${mk}${+d.slice(8)}</button></div>`;
     };
     const weeks = [];
-    for (let i = 0; i < cells.length; i += 7) weeks.push(`<div class="cx-wk" role="row">${cells.slice(i, i + 7).map(cell).join("")}</div>`);
-    return `<div class="cx-cal"><div class="cx-mhead"><h4 id="cx-month">${fmt(first, { month: "long" })} <span>${y}</span></h4><div>
-        <button class="ux-ghost ux-icon" data-do="mprev" aria-label="Mes anterior" ${ui.month <= today().slice(0, 7) ? "disabled" : ""}>${icon("left")}</button>
-        <button class="ux-ghost ux-icon" data-do="mnext" aria-label="Mes siguiente" ${ui.month >= lastMonth() ? "disabled" : ""}>${icon("right")}</button></div></div>
-      <div role="grid" aria-labelledby="cx-month" aria-busy="${ui.loading}"><div class="cx-dow" role="row">${["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map((d) => `<span role="columnheader">${d}</span>`).join("")}</div>${weeks.join("")}</div></div>`;
+    for (let i = 0; i < shown.length; i += 7) weeks.push(`<div class="cx-wk" role="row">${shown.slice(i, i + 7).map(cell).join("")}</div>`);
+    const arrow = (act, label, ic, off) => `<button class="ux-ghost ux-icon" data-do="${act}" aria-label="${label}" ${off ? "disabled" : ""}>${icon(ic)}</button>`;
+    const nav = fold
+      ? `<button class="ux-ghost cx-month-btn" data-do="unfold" aria-expanded="false">Ver mes</button>${arrow("wprev", "Semana anterior", "left", !canWeek(-1))}${arrow("wnext", "Semana siguiente", "right", !canWeek(1))}`
+      : arrow("mprev", "Mes anterior", "left", ui.month <= today().slice(0, 7)) + arrow("mnext", "Mes siguiente", "right", ui.month >= lastMonth());
+    return `<div class="cx-cal"><div class="cx-mhead"><h4 id="cx-month">${fmt(first, { month: "long" })} <span>${y}</span></h4><div>${nav}</div></div>
+      <div role="grid" aria-labelledby="cx-month" aria-busy="${ui.loading}">${DOW}${weeks.join("")}</div></div>`;
   }
   function hoursPane() {
     let body;
@@ -337,11 +389,11 @@ export default async function ({ root, show, on, later, signal }) {
   function clientView() {
     if (ui.step === 4) return `<div class="cx-scroll" style="background:var(--ux-bg)">${done()}</div>`;
     const panes = [paneService, panePro, paneWhen, paneForm];
-    return `<div class="cx-scroll"><div class="cx-card">${info()}<section class="cx-work">${steps()}${panes[ui.step]()}</section></div></div>`;
+    return `<div class="cx-scroll"><div class="cx-card${ui.step === 2 && folded() ? " cx-folded" : ""}">${info()}<section class="cx-work">${steps()}${panes[ui.step]()}</section></div></div>`;
   }
 
   /* ---------- negocio ---------- */
-  const H = ((G1 - G0) / 15) * QH;
+  let QH = QH_DESK;
   const top = (m) => ((m - G0) / 15) * QH;
   function column(date, proId, week) {
     let out = "";
@@ -353,9 +405,10 @@ export default async function ({ root, show, on, later, signal }) {
       out += `<button class="cx-bk" data-do="bk-${b.id}" style="${lane(b.pro)}top:${top(b.start)}px;height:${top(b.end) - top(b.start)}px" aria-label="Bloqueado, ${pro(b.pro).n}, ${long(date)} de ${hm(b.start)} a ${hm(b.end)}"><span>${week ? "" : "Bloqueado · " + hm(b.start)}</span></button>`;
     for (const a of db.data.appts) if (a.date === date && (week || a.pro === proId)) {
       const s = svc(a.svc), h = (a.dur / 15) * QH - 1, isNew = a.id === ui.mine;
+      const one = !week && h < 30; // una sola línea en bloques bajos
       const txt = week ? `<b>${esc(a.name.split(" ")[0])}</b>${h > 26 ? `<span>${hm(a.start)}</span>` : ""}`
-        : `<b>${esc(a.name)}</b><span>${h < 34 ? hm(a.start) : s.n}</span>${h >= 46 ? `<span>${hm(a.start)} – ${hm(a.start + a.dur)}</span>` : ""}`;
-      out += `<button class="cx-ap${isNew ? " cx-new" : ""}" data-do="ap-${a.id}" data-id="${a.id}" style="--bg:${s.bg};--fg:${s.fg};${lane(a.pro)}top:${top(a.start)}px;height:${h}px" aria-label="${isNew ? "Nueva. " : ""}${esc(a.name)}, ${s.n}, ${pro(a.pro).n}, ${long(date)} a las ${hm(a.start)}. Flechas arriba y abajo para mover 15 minutos.">${txt}${isNew && !week ? "<i>Nueva</i>" : ""}</button>`;
+        : `<b>${esc(a.name)}</b><span>${h < 34 ? hm(a.start) : s.n}</span>${h >= 50 ? `<span>${hm(a.start)} – ${hm(a.start + a.dur)}</span>` : ""}`;
+      out += `<button class="cx-ap${isNew ? " cx-new" : ""}${one ? " cx-1" : ""}" data-do="ap-${a.id}" data-id="${a.id}" style="--bg:${s.bg};--fg:${s.fg};${lane(a.pro)}top:${top(a.start)}px;height:${h}px" aria-label="${isNew ? "Nueva. " : ""}${esc(a.name)}, ${s.n}, ${pro(a.pro).n}, ${long(date)} a las ${hm(a.start)}. Flechas arriba y abajo para mover 15 minutos.">${txt}${isNew && !week && !one ? "<i>Nueva</i>" : ""}</button>`;
     }
     if (date === today() && nowMin() >= G0 && nowMin() <= G1) out += `<div class="cx-now" style="top:${top(nowMin())}px"></div>`;
     return `<div class="cx-col" data-date="${date}" data-pro="${proId || ""}">${out}</div>`;
@@ -368,7 +421,33 @@ export default async function ({ root, show, on, later, signal }) {
       ? days.map((d) => `<div class="cx-hd${d === today() ? " cx-is-today" : ""}"><span>${cap(fmt(d, { weekday: "short", day: "numeric" }))}<small>${PROS.map((p) => p.ini).join(" · ")}</small></span></div>`).join("")
       : PROS.map((p) => `<div class="cx-hd">${av(p)}<span>${p.n.split(" ")[0]}<span class="cx-full"> ${p.n.split(" ")[1]}</span><small>${p.r}</small></span></div>`).join("");
     const cols = week ? days.map((d) => column(d, null, true)).join("") : PROS.map((p) => column(ui.bdate, p.id, false)).join("");
-    return `<div class="cx-agenda ${week ? "cx-week" : "cx-day"}"><div class="cx-grid" style="--n:${week ? 6 : 3};--min:${week ? 132 : 100}px;--h:${H}px"><div class="cx-hd cx-corner"></div>${heads}${gut}${cols}</div></div>`;
+    return `<div class="cx-agenda ${week ? "cx-week" : "cx-day"}"><div class="cx-grid" style="--n:${week ? 6 : 3};--min:${week ? 132 : 100}px;--q:${QH}px;--h:${top(G1)}px"><div class="cx-hd cx-corner"></div>${heads}${gut}${cols}</div></div>`;
+  }
+  /* semana en móvil: selector de días y lista por profesional */
+  function weekList() {
+    const mon = monday(ui.bdate), days = Array.from({ length: 6 }, (_, i) => addDays(mon, i));
+    const sel = days.includes(ui.bdate) ? ui.bdate : days[5];
+    const count = (d) => db.data.appts.filter((a) => a.date === d).length;
+    const chips = days.map((d) => { const n = count(d); return `<button class="${d === today() ? "cx-is-today" : ""}" data-do="wd-${d}" aria-pressed="${d === sel}" aria-label="${long(d)}${d === today() ? ", hoy" : ""}, ${n === 1 ? "1 cita" : n ? n + " citas" : "sin citas"}"><span>${fmt(d, { weekday: "short" }).replace(".", "")}</span><b>${+d.slice(8)}</b><i class="${n ? "cx-dot" : ""}" aria-hidden="true"></i></button>`; }).join("");
+    const state = (a) => {
+      if (a.id === ui.mine) return ["new", "Nueva"];
+      const t = today(), m = nowMin();
+      if (a.date < t || (a.date === t && a.start + a.dur <= m)) return ["past", "Pasada"];
+      return a.date === t && a.start <= m ? ["now", "En curso"] : ["next", "Próxima"];
+    };
+    const row = (x) => {
+      const time = `<time>${hm(x.start)}<small>${hm(x.end ?? x.start + x.dur)}</small></time>`;
+      if (x.end != null) return `<li><button class="cx-li" data-do="bk-${x.id}" style="--fg:var(--ux-line2)">${time}<span><b>Bloqueado</b><small>No se puede reservar</small></span></button></li>`;
+      const s = svc(x.svc), [k, t] = state(x);
+      return `<li><button class="cx-li" data-do="ap-${x.id}" style="--fg:${s.fg}">${time}<span><b>${esc(x.name)}</b><small>${s.n}</small></span><em class="cx-st cx-st-${k}">${t}</em></button></li>`;
+    };
+    const groups = PROS.map((p) => {
+      const list = [...db.data.appts, ...db.data.blocks].filter((x) => x.date === sel && x.pro === p.id).sort((a, b) => a.start - b.start);
+      const n = list.filter((x) => x.end == null).length;
+      return list.length ? `<h5>${av(p)}${p.n}<small>${n === 1 ? "1 cita" : n + " citas"}</small></h5><ul>${list.map(row).join("")}</ul>` : "";
+    }).join("");
+    const empty = `<div class="ux-empty">${icon("calendar")}<p>${ranges(sel).length ? "Sin citas este día." : "Cerrado este día."}</p></div>`;
+    return `<div class="cx-days" role="group" aria-label="Días de la semana">${chips}</div><div class="cx-dlist" aria-label="Citas del ${long(sel).toLowerCase()}" role="region">${groups || empty}</div>`;
   }
   function settings() {
     const d = db.data;
@@ -387,29 +466,58 @@ export default async function ({ root, show, on, later, signal }) {
       : `<div class="cx-bar"><div class="ux-seg" role="group" aria-label="Vista"><button data-do="w-dia" aria-pressed="${ui.view === "dia"}">Día</button><button data-do="w-semana" aria-pressed="${ui.view === "semana"}">Semana</button></div>
         <div class="cx-nav"><button data-do="today">Hoy</button><button class="ux-icon" data-do="prev" aria-label="Anterior">${icon("left")}</button><button class="ux-icon" data-do="next" aria-label="Siguiente">${icon("right")}</button></div>
         <h4 aria-live="polite">${title}</h4><button class="cx-act" data-do="block" title="Bloquear hueco">${icon("lock")}<span class="cx-lbl">Bloquear hueco</span></button><button class="cx-act" data-do="settings" title="Ajustes">${icon("sliders")}<span class="cx-lbl">Ajustes</span></button></div>`;
+    if (!ui.settings && ui.view === "semana" && phone()) return bar + weekList();
     return bar + (ui.settings ? settings() : agenda() + `<p class="cx-hint">${matchMedia("(pointer:coarse)").matches ? "Mantén pulsada una cita para arrastrarla. Toca un hueco libre para bloquearlo." : "Arrastra una cita para moverla. Arrastra sobre un hueco libre para bloquearlo."}</p>`);
   }
 
   /* ---------- pintado ---------- */
   function render(scrollTo) {
-    const old = view.querySelector(".cx-agenda,.cx-scroll"), pos = old && { c: old.className, t: old.scrollTop, l: old.scrollLeft };
+    QH = narrow() ? QH_TOUCH : QH_DESK;
+    const old = view.querySelector(".cx-agenda,.cx-scroll,.cx-dlist"), pos = old && { c: old.className, t: old.scrollTop, l: old.scrollLeft };
     app.querySelector('[data-do="m-cliente"]').setAttribute("aria-pressed", ui.mode === "cliente");
     app.querySelector('[data-do="m-negocio"]').setAttribute("aria-pressed", ui.mode === "negocio");
     show(ui.mode === "cliente" ? clientView() : bizView(), view);
-    const el = view.querySelector(".cx-agenda,.cx-scroll");
+    const el = view.querySelector(".cx-agenda,.cx-scroll,.cx-dlist");
     if (el && pos && el.className === pos.c) { el.scrollTop = pos.t; el.scrollLeft = pos.l; }
     if (scrollTo === "top" && el) el.scrollTop = 0;
   }
-  const into = (sel, block = "start") => q(sel)?.scrollIntoView({ block, inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const into = (sel, block = "start") => q(sel)?.scrollIntoView({ block, inline: "nearest", behavior: still() ? "auto" : "smooth" });
   function scrollAgenda(min) { const el = q(".cx-agenda"); if (el) el.scrollTop = Math.max(0, top(min) - 40); }
   const narrow = () => app.clientWidth <= 860;
+  const phone = () => app.clientWidth <= 600;
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* al abrir la agenda: la hora actual si es hoy y está dentro de la rejilla; si no, la primera cita */
+  function openAgenda() {
+    const now = nowMin(), mon = monday(ui.bdate);
+    const inView = (d) => (ui.view === "semana" ? monday(d) === mon : d === ui.bdate);
+    const starts = [...db.data.appts, ...db.data.blocks].filter((x) => inView(x.date)).map((x) => x.start);
+    scrollAgenda(inView(today()) && now > G0 && now < G1 ? now - 60 : starts.length ? Math.min(...starts) : 540);
+  }
+  /* pliega o despliega el calendario con una transición corta de altura */
+  function foldCal(fold) {
+    const from = q(".cx-cal")?.offsetHeight;
+    ui.fold = fold; render(fold ? "top" : undefined);
+    const el = q(".cx-cal");
+    if (from && el && !still() && el.offsetHeight !== from) el.animate([{ height: from + "px", overflow: "hidden" }, { height: el.offsetHeight + "px", overflow: "hidden" }], { duration: 220, easing: "ease-out" });
+  }
+  const focusDay = () => q(`[data-do="d-${ui.date}"]`)?.focus({ preventScroll: true });
+  /* semana anterior o siguiente con el calendario plegado */
+  function shiftWeek(dir, want) {
+    if (!canWeek(dir)) return false;
+    const mon = addDays(monday(ui.date), dir * 7), ok = (d) => d >= today() && d.slice(0, 7) <= lastMonth() && slots(d).length;
+    let d = want || addDays(ui.date, dir * 7);
+    if (!want && !ok(d)) d = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).find(ok) || (d < today() ? today() : d);
+    ui.date = d; ui.month = d.slice(0, 7); ui.pick = null; render();
+    say(long(d));
+    return true;
+  }
 
   function setMonth(m) {
     ui.month = m; ui.loading = true; ui.pick = null; ui.date = null; render();
     later(() => { ui.loading = false; const f = nextFree(m === today().slice(0, 7) ? today() : m + "-01"); ui.date = f?.startsWith(m) ? f : null; render(); }, 300);
   }
   function toWhen() {
-    ui.step = 2; ui.pick = null; ui.time = null;
+    ui.step = 2; ui.pick = null; ui.time = null; ui.fold = false;
     if (!ui.date || !slots(ui.date).length) ui.date = nextFree(today());
     ui.month = (ui.date || today()).slice(0, 7);
   }
@@ -551,14 +659,14 @@ export default async function ({ root, show, on, later, signal }) {
         ui.settings = false;
         const a = ui.news && db.data.appts.find((x) => x.id === ui.news);
         if (a) { ui.bdate = a.date; ui.view = "dia"; }
-        render(); scrollAgenda(a ? a.start - 60 : 540);
+        render(); if (a) scrollAgenda(a.start - 60); else openAgenda();
         if (a) { toast(app, `Nueva cita: ${a.name}, ${short(a.date)} a las ${hm(a.start)}.`); ui.news = null; }
       } else {
         if (ui.step === 4 && !mine()) Object.assign(ui, { step: 0, svc: null, pro: null, date: null, mine: null });
         render("top");
       }
     } else if (id === "reset") {
-      db.reset(); const mode = ui.mode; ui = fresh(); ui.mode = mode; render("top"); if (mode === "negocio") scrollAgenda(540);
+      db.reset(); const mode = ui.mode; ui = fresh(); ui.mode = mode; render("top"); if (mode === "negocio") openAgenda();
       toast(app, "Demo reiniciada.");
     } else if (k === "c") { ui.cat = v; render(); }
     else if (k === "v") {
@@ -568,11 +676,18 @@ export default async function ({ root, show, on, later, signal }) {
     else if (k === "s") { ui.step = +v; ui.pick = null; if (+v === 2) toWhen(); else ui.note = ""; render("top"); }
     else if (id === "mprev" || id === "mnext") { const d = day(ui.month + "-01"); d.setMonth(d.getMonth() + (id === "mnext" ? 1 : -1)); setMonth(iso(d).slice(0, 7)); }
     else if (k === "d") {
-      if (b.getAttribute("aria-disabled") === "true") {
-        if (v < today()) return;
-        ui.date = v; ui.pick = null; render();
-      } else { ui.date = v; ui.pick = null; if (!v.startsWith(ui.month)) ui.month = v.slice(0, 7); render(); }
-      if (narrow()) into(".cx-slots");
+      const off = b.getAttribute("aria-disabled") === "true";
+      if (off && v < today()) return;
+      ui.date = v; ui.pick = null;
+      if (!off && !v.startsWith(ui.month)) ui.month = v.slice(0, 7);
+      if (phone()) { foldCal(true); focusDay(); say(`${long(v)}. Elige hora.`); }
+      else { render(); if (narrow()) into(".cx-slots"); }
+    } else if (id === "unfold") {
+      foldCal(false); focusDay();
+    } else if (id === "wprev" || id === "wnext") {
+      shiftWeek(id === "wnext" ? 1 : -1); (q(`[data-do="${id}"]:not(:disabled)`) || q(`[data-do="d-${ui.date}"]`))?.focus({ preventScroll: true });
+    } else if (k === "wd") {
+      ui.bdate = v; render("top"); q(`[data-do="${id}"]`)?.focus({ preventScroll: true });
     } else if (id === "nextfree") {
       ui.date = nextFree(addDays(ui.date, 1)); ui.month = ui.date.slice(0, 7); ui.pick = null; render();
     } else if (k === "h") {
@@ -585,14 +700,14 @@ export default async function ({ root, show, on, later, signal }) {
     else if (id === "change") {
       const a = mine(); ui.moving = true; ui.svc = a.svc; ui.date = a.date; ui.form = { name: a.name, phone: a.phone, email: a.email, notes: a.notes }; toWhen(); render("top"); say("Elige la nueva hora. La actual se libera al confirmar.");
     } else if (id === "cancel") confirmCancel(mine(), true);
-    else if (k === "w") { ui.view = v; render(); scrollAgenda(540); }
+    else if (k === "w") { ui.view = v; render(); openAgenda(); }
     else if (id === "today") { ui.bdate = today(); render(); }
     else if (id === "prev" || id === "next") {
       const dir = id === "next" ? 1 : -1;
       ui.bdate = addDays(ui.bdate, dir * (ui.view === "semana" ? 7 : 1));
       if (ui.view === "dia" && day(ui.bdate).getDay() === 0) ui.bdate = addDays(ui.bdate, dir);
       render();
-    } else if (id === "settings") { ui.settings = !ui.settings; render("top"); if (!ui.settings) scrollAgenda(540); }
+    } else if (id === "settings") { ui.settings = !ui.settings; render("top"); if (!ui.settings) openAgenda(); }
     else if (id === "block") blockForm();
     else if (k === "ap") openAppt(v);
     else if (k === "bk") {
@@ -633,8 +748,10 @@ export default async function ({ root, show, on, later, signal }) {
       const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
       if (!step) return;
       e.preventDefault();
-      const next = q(`[data-do="d-${addDays(cell.dataset.do.slice(2), step)}"]`);
+      const to = addDays(cell.dataset.do.slice(2), step);
+      const next = q(`[data-do="d-${to}"]`);
       if (next) { cell.tabIndex = -1; next.tabIndex = 0; next.focus(); }
+      else if (folded() && to >= today() && to.slice(0, 7) <= lastMonth() && shiftWeek(step < 0 ? -1 : 1, to)) focusDay();
     } else if (ap && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault();
       const a = db.data.appts.find((x) => x.id === ap.dataset.id);
@@ -710,6 +827,11 @@ export default async function ({ root, show, on, later, signal }) {
   app.addEventListener("contextmenu", (e) => { if (e.target.closest(".cx-col")) e.preventDefault(); }, opt);
   const clock = setInterval(() => { const l = q(".cx-now"); if (l) l.style.top = top(nowMin()) + "px"; }, 60000);
   signal.addEventListener("abort", () => { clearInterval(clock); end(); }, { once: true });
+
+  let size = `${phone()}${narrow()}`;
+  const ro = new ResizeObserver(() => { const s = `${phone()}${narrow()}`; if (s !== size && app.clientWidth) { size = s; render(); } });
+  ro.observe(app);
+  signal.addEventListener("abort", () => ro.disconnect(), { once: true });
 
   render("top");
 }

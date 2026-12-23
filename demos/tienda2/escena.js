@@ -17,8 +17,8 @@ const BG = "#EEE8DF", BG_LIT = "#2A241F";
 const FRAME = { lamp: [0.31, 1.9], globe: [0.22, 1.45], arc: [0.27, 1.9], shade: [0.13, 1.3], bulb: [0.15, 1.05] };
 const VIEWS = {
   main: null,
-  base: { pos: [0.42, 0.24, 0.5], target: [0, 0.05, 0] },
-  shade: { pos: [0.48, 0.2, 0.62], target: [0, 0.46, 0] },
+  base: { pos: [0.42, 0.36, 0.58], target: [0, 0.055, 0] },
+  shade: { pos: [0.62, 0.78, 0.86], target: [0, 0.49, 0] },
   neck: { pos: [0.3, 0.55, 0.5], target: [0, 0.42, 0] },
 };
 
@@ -26,7 +26,7 @@ export async function createStudio() {
   const T = await import("../../vendor/three.js");
 
   function world(renderer) {
-    renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(); scene.background = new T.Color(BG);
     const pm = new T.PMREMGenerator(renderer);
@@ -114,7 +114,8 @@ export async function createStudio() {
 
   const place = (camera, spec, view) => {
     const [ty, d] = FRAME[spec.kind], v = VIEWS[view || "main"];
-    const t = v ? v.target : [0, ty, 0], p = v ? v.pos : [d * 0.55, ty + d * 0.2, d * 0.81];
+    const k = spec.kind === "lamp" ? SIZE[spec.size || "m"] : 1; // los detalles acompañan al tamaño
+    const t = v ? v.target.map((n) => n * k) : [0, ty, 0], p = v ? v.pos.map((n) => n * k) : [d * 0.55, ty + d * 0.2, d * 0.81];
     camera.position.set(...p); camera.lookAt(...t); return t;
   };
 

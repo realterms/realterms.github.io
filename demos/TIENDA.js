@@ -17,7 +17,7 @@ const TONES = { warm: "#FFC173", neutral: "#FFF0D8" };
 const color = (k) => FINISH[k]?.color || FABRIC[k] || TONES[k];
 
 const PRODUCTS = [
-  { id: "original", cat: "lamparas", n: "Lumbre Original", d: "Configurable: tamaño, acabado, pantalla y tejido.", price: 249, from: 149, tag: "Configurable", key: "finish", vars: ["brass", "graphite", "chalk"], spec: { kind: "lamp", shade: "dome", fabric: "linen", size: "m" } },
+  { id: "original", cat: "lamparas", n: "Lumbre Original", d: "Configurable: tamaño, acabado, pantalla y tejido.", from: 149, tag: "Configurable", key: "finish", vars: ["brass", "graphite", "chalk"], spec: { kind: "lamp", shade: "dome", fabric: "linen", size: "m" } },
   { id: "bola", cat: "lamparas", n: "Lumbre Bola", d: "Globo opalino sobre peana metálica.", price: 129, key: "finish", vars: ["brass", "graphite", "chalk"], spec: { kind: "globe" }, size: "Ø 31 cm · alto 38 cm" },
   { id: "arco", cat: "lamparas", n: "Lumbre Arco", d: "Brazo curvo para leer en la mesa o el escritorio.", price: 189, key: "fabric", vars: ["linen", "terracotta", "sage", "ink"], spec: { kind: "arc", finish: "brass" }, size: "Ancho 45 cm · alto 57 cm" },
   { id: "cono", cat: "pantallas", n: "Pantalla Cono", d: "Recambio compatible con Lumbre Original.", price: 45, key: "fabric", vars: ["terracotta", "linen", "sage", "ink"], spec: { kind: "shade", shade: "cone", finish: "brass" }, size: "Ø 46 cm · alto 21 cm" },
@@ -25,6 +25,7 @@ const PRODUCTS = [
   { id: "bombilla", cat: "accesorios", n: "Bombilla regulable", d: "LED E27 compatible con regulador.", price: 12, key: "tone", vars: ["warm", "neutral"], spec: { kind: "bulb", finish: "brass" }, size: "Casquillo E27" },
 ];
 const prod = (id) => PRODUCTS.find((p) => p.id === id);
+const low = (p) => p.from || p.price; // precio que enseña el catálogo
 const CATS = { lamparas: "Lámparas", pantallas: "Pantallas", accesorios: "Accesorios" };
 
 const BASE = 149;
@@ -139,8 +140,8 @@ export default async function ({ root, $, on, later, signal }) {
   function filtered() {
     const q = norm(S.q.trim());
     let l = PRODUCTS.filter((p) => (!S.cat || p.cat === S.cat) && (!q || norm(`${p.n} ${p.d} ${CATS[p.cat]} ${p.vars.map((v) => NAMES[v]).join(" ")}`).includes(q))
-      && (!S.range || (S.range === "lo" ? priceOf(p.id) <= 50 : S.range === "mid" ? priceOf(p.id) > 50 && priceOf(p.id) <= 150 : priceOf(p.id) > 150)));
-    if (S.sort) l = [...l].sort((a, b) => (S.sort === "up" ? 1 : -1) * (priceOf(a.id) - priceOf(b.id)));
+      && (!S.range || (S.range === "lo" ? low(p) <= 50 : S.range === "mid" ? low(p) > 50 && low(p) <= 150 : low(p) > 150)));
+    if (S.sort) l = [...l].sort((a, b) => (S.sort === "up" ? 1 : -1) * (low(a) - low(b)));
     return l;
   }
   const card = (p) => {
@@ -205,10 +206,10 @@ export default async function ({ root, $, on, later, signal }) {
         <div class="lb-step"><h2><span>5</span>Extras</h2><div class="lb-opts">${EXTRAS.map(([k, name, hint, price]) => `<button class="lb-opt" data-do="x:${k}" aria-pressed="${c[k]}"><span>${name}<small>${hint}</small></span><em>+${eur(price)}</em></button>`).join("")}</div></div>
         <div class="lb-summary" aria-live="polite">${summary()}</div>
       </div>
-      <section class="lb-details"><h2>De cerca</h2><div class="lb-gallery">
+    </div><section class="lb-details"><h2>De cerca</h2><div class="lb-gallery">
         ${[["base", "La base", "Peana torneada en el acabado elegido", false], ["shade", "La pantalla", "Ribetes a juego con el metal", false], ["main", "Encendida", "Así queda con la luz puesta", true]].map(([view, t, d, lit]) => `<button data-do="angle:${view}:${+lit}">${img(confSpec(c), `${t}: ${d}`, { view, lit })}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}
       </div>${faq()}</section>
-    </div></div>`;
+    </div>`;
   }
   function summary() {
     const c = S.conf;
@@ -257,14 +258,14 @@ export default async function ({ root, $, on, later, signal }) {
     app.classList.toggle("open", yes);
     drawer.inert = !yes;
     for (const s of [".lb-head", ".lb-main", ".lb-buy", ".lb-band"]) $(s).inert = yes;
-    if (yes) { $(".lb-toast").classList.remove("on"); setTimeout(() => drawer.querySelector(".lb-x")?.focus({ preventScroll: true }), 60); }
+    if (yes) { $(".lb-toast").classList.remove("on"); drawer.querySelector(".lb-x")?.focus({ preventScroll: true }); }
     else if (was) (opener?.isConnected ? opener : $(".lb-bag")).focus({ preventScroll: true });
   }
   function toast(text) {
     const t = $(".lb-toast");
     t.innerHTML = `<span>${esc(text)}</span><button data-do="bag">Ver cesta</button>`;
     t.classList.add("on"); clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove("on"), 3200);
+    toastT = setTimeout(() => t.classList.remove("on"), 4000);
   }
 
   /* ---------- pago y confirmación ---------- */
@@ -389,7 +390,7 @@ export default async function ({ root, $, on, later, signal }) {
       const same = S.cart.find((l) => l.pid === p.id && l.text === text);
       if (same) same.qty = Math.min(9, same.qty + 1);
       else S.cart.push({ pid: p.id, name: p.n, text, spec, price: priceOf(p.id), qty: 1 });
-      renderCart(); openCart(true); toast(`${p.n} añadida a la cesta`);
+      renderCart(); toast(`${p.n} añadida a la cesta`);
     }
     else if (a === "bag") openCart(true);
     else if (a === "shut") openCart(false);
@@ -426,7 +427,7 @@ export default async function ({ root, $, on, later, signal }) {
     else if (e.target.name) pay($(".lb-pay"));
   });
   // Escape cierra antes la cesta que la demo
-  listen("keydown", (e) => { if (e.key === "Escape" && app.classList.contains("open")) { e.preventDefault(); e.stopPropagation(); openCart(false); } }, lab || app);
+  listen("keydown", (e) => { if (e.key === "Escape" && app.classList.contains("open")) { e.preventDefault(); e.stopPropagation(); openCart(false); } }, document);
 
   openCart(false); render();
   try {

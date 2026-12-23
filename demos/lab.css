@@ -457,3 +457,20 @@
 #lab .bar h2{font-family:"Inter Tight",sans-serif;font-weight:800;letter-spacing:-.02em}
 @media (min-width:601px){#lab.wide{width:min(1280px,96vw);height:min(860px,94dvh)}#lab.wide[data-dev="app"] .desk{width:calc(100% - 20px);border-radius:16px;box-shadow:none;margin:0 10px 6px}}
 #lab.wide[data-dev="laptop"] .desk:has(.wb){border:0;background:none;box-shadow:none;margin:0;padding:0;border-radius:0}
+
+/* Móvil: cabecera de una línea y barra inferior baja que se recoge */
+@media (max-width:600px){
+#lab[open] .bar:first-child{padding:max(9px,env(safe-area-inset-top)) 10px 9px 16px;gap:10px}
+#lab[open] .bar:first-child:before{top:3px;height:3px}
+#lab[open] .bar:first-child>div{min-width:0;display:flex;align-items:center;gap:8px}
+#lab[open] .bar:first-child h2{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#lab[open] .bar:first-child small{display:none}
+#lab[open] .bar:first-child>div:after{content:"Demo";flex:none;font:700 11px/1 "Inter Tight",sans-serif;padding:4px 7px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent)}
+#lab[open] .bar:first-child>button{width:36px;height:36px;min-width:36px;padding:0;flex:none}
+#lab[open] .bar:first-child>button svg{width:18px;height:18px}
+#lab[open] .end{padding:7px 10px max(7px,env(safe-area-inset-bottom)) 16px;max-height:80px;overflow:hidden;transition:max-height .25s ease,padding .25s ease,opacity .2s ease,border-width .25s}
+#lab[open] .end small{font-size:12px;font-weight:650;max-width:55%}
+#lab[open] .end .btn{min-height:42px;padding:10px 18px;font-size:15px}
+#lab[open].endoff .end,#lab[open].kbd .end{max-height:0;padding-top:0;padding-bottom:0;opacity:0;border-top-width:0;pointer-events:none}
+}
+@media (max-width:600px) and (prefers-reduced-motion:reduce){#lab[open] .end{transition:none}}

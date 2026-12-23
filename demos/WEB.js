@@ -33,7 +33,9 @@ const css = `
 #lab .wx{margin:0;position:absolute;inset:0;display:grid;grid-template-columns:208px minmax(0,1fr) 284px;grid-template-rows:52px minmax(0,1fr);background:#0f0f10;color:#ececee;font:500 13px/1.35 "Inter Tight",system-ui,sans-serif;overflow:hidden;overflow-wrap:normal;text-align:left}
 #lab .wx.wx *{box-sizing:border-box}
 #lab .wx.wx button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:0;min-width:0;width:auto;margin:0;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:600 13px/1.2 "Inter Tight",system-ui,sans-serif;letter-spacing:0;box-shadow:none;cursor:pointer;text-align:left;transform:none;text-decoration:none}
-#lab .wx.wx button:focus-visible{outline:2px solid #4c8dff;outline-offset:1px}
+#lab .wx.wx button:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
+#lab .wx.wx .wx-fila:focus-visible,#lab .wx.wx .wx-nav button:focus-visible{outline-offset:-2px}
+#lab .wx .wx-caja:focus{outline:none}
 .wx svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wx-top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 12px;background:#161618;border-bottom:1px solid rgba(255,255,255,.08);min-width:0}
 .wx-nom{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -88,8 +90,8 @@ const css = `
 .wx-pal[aria-pressed=true] i{box-shadow:0 0 0 2px #161618,0 0 0 4px #2f74ff}
 .wx-intro{color:#a5a5ad;margin:0 2px 12px}
 #lab .wx.wx .wx-ord{display:flex;width:100%;justify-content:space-between;padding:10px 11px;margin-bottom:6px;background:#1d1d20;border:1px solid rgba(255,255,255,.08);font-weight:500}
-#lab .wx.wx .wx-ord:hover:not(:disabled){border-color:rgba(255,255,255,.22)}
-#lab .wx.wx .wx-ord:disabled{opacity:.4;cursor:default}
+#lab .wx.wx .wx-ord:hover:not([aria-disabled=true]){border-color:rgba(255,255,255,.22)}
+#lab .wx.wx .wx-ord[aria-disabled=true]{opacity:.4;cursor:default}
 .wx-log{margin-top:14px;display:grid;gap:8px}
 .wx-msg{justify-self:end;max-width:90%;padding:8px 11px;border-radius:12px 12px 3px 12px;background:#2b2b30}
 .wx-card{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 11px;animation:wxin .3s both}
@@ -134,8 +136,8 @@ const css = `
 #lab .wx.wx .wx-nav button{flex-direction:column;justify-content:center;gap:4px;border-radius:0;color:#8b8b92;font-size:11.5px}
 #lab .wx.wx .wx-nav button[aria-expanded=true]{color:#fff;background:#222226}
 .wx-nav svg{width:19px;height:19px}
-.wx-izq,.wx-pan{position:absolute;left:0;right:0;bottom:56px;max-height:58%;z-index:7;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;padding:0 14px 16px;box-shadow:0 -20px 50px rgba(0,0,0,.5);visibility:hidden;transform:translateY(24px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .3s}
-.wx[data-hoja=pag] .wx-izq,.wx[data-hoja=est] .wx-pan,.wx[data-hoja=as] .wx-pan{visibility:visible;transform:none;opacity:1}
+.wx-izq,.wx-pan{position:absolute;left:0;right:0;bottom:56px;max-height:58%;z-index:7;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;padding:0 14px 16px;scroll-padding-top:52px;box-shadow:0 -20px 50px rgba(0,0,0,.5);visibility:hidden;transform:translateY(24px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .3s}
+.wx[data-hoja=pag] .wx-izq,.wx[data-hoja=est] .wx-pan,.wx[data-hoja=as] .wx-pan{visibility:visible;transform:none;opacity:1;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .wx-cab{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:#161618;padding:10px 0 8px;font-weight:700;font-size:14px}
 #lab .wx.wx .wx-cab button{width:30px;height:30px;justify-content:center;background:#29292d;border-radius:50%}
 .wx-tabs{display:none}
@@ -153,30 +155,30 @@ const css = `
 export default async function ({ root, show, $, on, later, signal }) {
   const movil = matchMedia("(max-width:760px)").matches;
   const S = { sector: "restaurante", estilo: "editorial", paleta: 0, tipo: "serif", grande: false, reservar: false, opiniones: false, oscuro: false, ocultas: [] };
-  let vista = movil ? "m" : "d", tab = "as", busy = false, previa = false, lista = false;
+  let vista = movil ? "m" : "d", tab = "as", busy = false, previa = false, lista = false, pubs = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const vbtn = (v, n) => `<button data-do="v-${v}" class="${v === "t" ? "wx-vt" : ""}" aria-label="Vista ${n}" title="${n}">${svg(v)}</button>`;
   show(`<style>${css}</style><div class="wx">
   <header class="wx-top"><div class="wx-nom"><b class="wx-url"></b><span><em> · borrador</em></span></div>
     <div class="wx-vistas">${vbtn("d", "Escritorio")}${vbtn("t", "Tablet")}${vbtn("m", "Móvil")}</div>
     <div class="wx-der"><button class="wx-btn wx-vp" data-do="preview" aria-label="Vista previa">${svg("eye")}<span>Vista previa</span></button><button class="wx-btn wx-pri" data-do="publish">Publicar</button></div></header>
-  <aside class="wx-izq"><div class="wx-cab">Páginas y secciones<button data-do="cerrar" aria-label="Cerrar panel">${svg("x")}</button></div>
+  <aside class="wx-izq" aria-label="Páginas y secciones"><div class="wx-cab">Páginas y secciones<button data-do="cerrar" aria-label="Cerrar panel">${svg("x")}</button></div>
     <h3 class="wx-h">Páginas</h3><div class="wx-pags"></div><h3 class="wx-h">Secciones de Inicio</h3><div class="wx-capas"></div></aside>
-  <main class="wx-lienzo"><div class="wx-marco"><iframe title="Web de ejemplo" src="demos/web2/sitio.html?sector=restaurante&estilo=editorial"></iframe></div><span class="wx-med"></span></main>
-  <aside class="wx-pan"><div class="wx-cab"><span class="wx-tit"></span><button data-do="cerrar" aria-label="Cerrar panel">${svg("x")}</button></div>
+  <main class="wx-lienzo"><div class="wx-marco"><iframe title="Web de ejemplo" tabindex="-1" src="demos/web2/sitio.html?sector=restaurante&estilo=editorial"></iframe></div><span class="wx-med"></span></main>
+  <aside class="wx-pan" aria-label="Asistente y estilo"><div class="wx-cab"><span class="wx-tit"></span><button data-do="cerrar" aria-label="Cerrar panel">${svg("x")}</button></div>
     <div class="wx-tabs" role="tablist"><button role="tab" data-do="tab-as">Asistente</button><button role="tab" data-do="tab-st">Estilo</button></div>
     <div class="wx-as"><p class="wx-intro">Elige un cambio y lo verás aplicado en la página. Son instrucciones de ejemplo, ya preparadas.</p><div class="wx-ords"></div><div class="wx-log" aria-live="polite"></div></div>
     <div class="wx-st"></div></aside>
   <nav class="wx-nav"><button data-do="m-pag" aria-expanded="false">${svg("pg")}Páginas</button><button data-do="m-est" aria-expanded="false">${svg("pal")}Estilo</button><button data-do="m-as" aria-expanded="false">${svg("ai")}Asistente</button></nav>
   <button class="wx-salir" data-do="salir">${svg("x")}Salir de la vista previa</button>
-  <div class="wx-modal" role="alertdialog" aria-label="Publicar"></div>
+  <div class="wx-modal" role="alertdialog" aria-modal="true" aria-label="Publicar"></div>
 </div>`);
 
   const host = root.closest("dialog"), W = $(".wx"), marco = $(".wx-marco"), lienzo = $(".wx-lienzo"), fr = $("iframe");
   host.classList.add("wide", "wx-host");
   const send = (m) => fr.contentWindow?.postMessage(m, location.origin);
   const sync = () => lista && send({ wx: "estado", s: S });
-  const onMsg = (e) => { if (e.source === fr.contentWindow && e.data?.wx === "lista") { lista = true; sync(); } };
+  const onMsg = (e) => { if (e.source === fr.contentWindow && e.data?.wx === "lista") { lista = true; sync(); } else if (e.source === fr.contentWindow && e.data?.wx === "esc") escape(); };
   addEventListener("message", onMsg);
   const sec = () => SECT.findIndex((x) => x[0] === S.sector);
   const nombre = (id, n) => (id === "carta" && S.sector !== "restaurante" ? "Servicios" : n);
@@ -202,13 +204,13 @@ export default async function ({ root, show, $, on, later, signal }) {
     show(`${[["hero", "Inicio"], ["carta", S.sector === "restaurante" ? "Carta" : "Servicios"], ["reservas", S.sector === "restaurante" ? "Reservas" : "Contacto"]].map(([id, n]) => `<button class="wx-fila" data-do="pg-${id}">${svg("pg")}${n}</button>`).join("")}`, $(".wx-pags"));
     show(CAPAS.map(([id, n]) => {
       const no = S.ocultas.includes(id) || (id === "opiniones" && !S.opiniones);
-      return `<div class="wx-capa${no ? " wx-no" : ""}"><button class="wx-fila" data-do="ly-${id}"><i></i>${nombre(id, n)}</button><button class="wx-ojo" data-do="eye-${id}" aria-label="${no ? "Mostrar" : "Ocultar"} ${nombre(id, n)}" aria-pressed="${!no}">${svg(no ? "off" : "eye")}</button></div>`;
+      return `<div class="wx-capa${no ? " wx-no" : ""}"><button class="wx-fila" data-do="ly-${id}"><i></i>${nombre(id, n)}</button><button class="wx-ojo" data-do="eye-${id}" aria-label="Mostrar ${nombre(id, n)}" aria-pressed="${!no}">${svg(no ? "off" : "eye")}</button></div>`;
     }).join(""), $(".wx-capas"));
     show(`<h3 class="wx-h">Sector</h3><div class="wx-op">${SECT.map((x, k) => `<button class="wx-sec" ${press("s" + k, k === i)}>${x[1]}<small>${x[2]}</small></button>`).join("")}</div>
       <h3 class="wx-h">Estilo</h3><div class="wx-tres">${EST.map((x, k) => `<button class="wx-est" ${press("e" + k, x[0] === S.estilo)}><span class="wx-mini ${x[0]}"></span>${x[1]}</button>`).join("")}</div>
       <h3 class="wx-h">Paleta</h3><div class="wx-pals">${PAL[i].map((x, k) => `<button class="wx-pal" ${press("p" + k, k === S.paleta)}><i style="--a:${x[1]};--b:${x[2]}"></i>${x[0]}</button>`).join("")}</div>
       <h3 class="wx-h">Tipografía</h3><div class="wx-tres">${TIPOS.map((x, k) => `<button class="wx-tip" ${press("t" + k, x[0] === S.tipo)} title="${x[2]}"><span class="wx-aa" style="font-family:${x[3]}">Aa</span>${x[1]}</button>`).join("")}</div>`, $(".wx-st"));
-    show(ORDENES.map(([k, n], j) => `<button class="wx-ord" data-do="a${j}" ${busy || S[k] ? "disabled" : ""}>${n}${svg(S[k] ? "ok" : "go")}</button>`).join(""), $(".wx-ords"));
+    show(ORDENES.map(([k, n], j) => `<button class="wx-ord" data-do="a${j}" aria-disabled="${!!(busy || S[k])}">${n}${svg(S[k] ? "ok" : "go")}</button>`).join(""), $(".wx-ords"));
     const hoja = W.dataset.hoja;
     const verEst = movil ? hoja === "est" : tab === "st";
     $(".wx-st").hidden = !verEst; $(".wx-as").hidden = verEst;
@@ -217,7 +219,37 @@ export default async function ({ root, show, $, on, later, signal }) {
     root.querySelectorAll(".wx-nav button").forEach((b) => b.setAttribute("aria-expanded", b.dataset.do === "m-" + hoja));
   }
 
-  function hojaSet(h) { if (h) W.dataset.hoja = h; else delete W.dataset.hoja; }
+  // foco: las hojas lo devuelven a su botón y el modal deja inerte el resto
+  const foco = (q) => $(q)?.focus({ preventScroll: true });
+  function hojaSet(h) {
+    const antes = W.dataset.hoja, dentro = document.activeElement?.closest?.(".wx-izq,.wx-pan");
+    if (h) W.dataset.hoja = h; else delete W.dataset.hoja;
+    if (movil && !h && antes && dentro) foco(`[data-do="m-${antes}"]`);
+  }
+  function modal(v) {
+    const m = $(".wx-modal");
+    m.classList.toggle("wx-on", v);
+    [...W.children].forEach((c) => { if (c !== m) c.inert = v; });
+    if (!v) foco('[data-do="publish"]');
+  }
+  function escape() {
+    const h = W.dataset.hoja;
+    if ($(".wx-modal").classList.contains("wx-on")) modal(false);
+    else if (previa) { setPrevia(false); }
+    else if (movil && h) { hojaSet(); paint(); foco(`[data-do="m-${h}"]`); }
+    else return false;
+    return true;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { if (escape()) e.preventDefault(); return; }
+    if (e.key !== "Tab") return;
+    const h = W.dataset.hoja;
+    const caja = $(".wx-modal").classList.contains("wx-on") ? $(".wx-modal") : movil && h ? $(h === "pag" ? ".wx-izq" : ".wx-pan") : null;
+    if (!caja) return;
+    const f = [...caja.querySelectorAll("button")].filter((b) => b.checkVisibility({ visibilityProperty: true }));
+    const i = f.indexOf(document.activeElement);
+    if (!f.length || i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); }
+  }, { signal });
   function ir(id) {
     if (id === "opiniones") S.opiniones = true;
     S.ocultas = S.ocultas.filter((x) => x !== id);
@@ -237,23 +269,27 @@ export default async function ({ root, show, $, on, later, signal }) {
       box.querySelector(".wx-card").innerHTML = `<p>${svg("ok")}Hecho · cambié ${n} ${n === 1 ? "sección" : "secciones"}</p><small>${detalle}</small><button data-do="u${j}">Deshacer</button>`;
       paint();
       // en móvil la hoja se recoge para que se vea el cambio
-      if (movil) later(() => { if (W.dataset.hoja === "as") { hojaSet(); paint(); } }, 1400);
+      // (con teclado se queda abierta, para no perder el foco ni el «Deshacer»)
+      if (movil) setTimeout(() => { if (!signal.aborted && W.dataset.hoja === "as" && !$(".wx-pan :focus-visible")) { hojaSet(); paint(); } }, 1400);
     }, 2000);
   }
   function setPrevia(v) {
     previa = v; W.classList.toggle("wx-previa", v); host.classList.toggle("wx-pv", v); hojaSet(); paint(); fit();
+    fr.tabIndex = v ? 0 : -1;
+    foco(v ? ".wx-salir" : '[data-do="preview"]');
   }
   function publicar() {
     const m = $(".wx-modal"), url = SECT[sec()][3];
     hojaSet(); paint();
-    m.classList.add("wx-on");
-    m.innerHTML = `<div class="wx-caja"><h3>Publicando…</h3><p class="wx-paso">Preparando las imágenes</p><div class="wx-barra"><i></i></div></div>`;
+    const turno = ++pubs;
+    m.innerHTML = `<div class="wx-caja" tabindex="-1"><h3>Publicando…</h3><p class="wx-paso">Preparando las imágenes</p><div class="wx-barra"><i></i></div></div>`;
+    modal(true); foco(".wx-caja");
     const paso = (pct, t) => () => { const b = m.querySelector(".wx-barra i"); if (b) { b.style.width = pct + "%"; m.querySelector(".wx-paso").textContent = t; } };
     later(paso(35, "Preparando las imágenes"), 60);
     later(paso(75, "Adaptando a móvil"), 700);
     later(paso(100, "Activando la dirección"), 1400);
     later(() => {
-      if (!m.classList.contains("wx-on")) return;
+      if (turno !== pubs || !m.classList.contains("wx-on")) return;
       m.innerHTML = `<div class="wx-caja"><h3>Publicada en ${url}<br>(dirección de ejemplo)</h3><p>Es una demo: no se ha subido nada a internet.</p><div class="wx-fin"><button class="wx-btn wx-pri" data-do="pub-open">Abrir vista previa</button><button class="wx-btn" data-do="pub-close">Seguir editando</button></div></div>`;
       m.querySelector("button").focus();
     }, 2000);
@@ -265,11 +301,15 @@ export default async function ({ root, show, $, on, later, signal }) {
     else if (/^e\d$/.test(id)) { S.estilo = EST[n][0]; S.tipo = EST[n][2]; send({ wx: "ir", id: "hero" }); }
     else if (/^p\d$/.test(id)) { S.paleta = n; S.oscuro = false; }
     else if (/^t\d$/.test(id)) S.tipo = TIPOS[n][0];
-    else if (/^a\d$/.test(id)) return busy ? 0 : ordenar(n);
-    else if (/^u\d$/.test(id)) { S[ORDENES[n][0]] = false; root.querySelector(`[data-do="${id}"]`).closest(".wx-card").parentNode.remove(); }
+    else if (/^a\d$/.test(id)) return busy || S[ORDENES[n][0]] ? 0 : ordenar(n);
+    else if (/^u\d$/.test(id)) { S[ORDENES[n][0]] = false; root.querySelector(`[data-do="${id}"]`).closest(".wx-card").parentNode.remove(); paint(); sync(); return foco(`[data-do="a${n}"]`); }
     else if (id.startsWith("v-")) { vista = id.slice(2); paint(); return fit(); }
     else if (id.startsWith("tab-")) tab = id.slice(4);
-    else if (id.startsWith("m-")) hojaSet(W.dataset.hoja === id.slice(2) ? null : id.slice(2));
+    else if (id.startsWith("m-")) {
+      const h = W.dataset.hoja === id.slice(2) ? null : id.slice(2);
+      hojaSet(h); paint();
+      return h && $(h === "pag" ? ".wx-izq .wx-cab button" : ".wx-pan .wx-cab button").focus({ preventScroll: true });
+    }
     else if (id === "cerrar") hojaSet();
     else if (id.startsWith("pg-") || id.startsWith("ly-")) {
       ir(id.slice(3)); hojaSet(); paint();
@@ -282,8 +322,8 @@ export default async function ({ root, show, $, on, later, signal }) {
     else if (id === "preview") { send({ wx: "ir", id: "hero" }); return setPrevia(true); }
     else if (id === "salir") return setPrevia(false);
     else if (id === "publish") return publicar();
-    else if (id === "pub-close") return $(".wx-modal").classList.remove("wx-on");
-    else if (id === "pub-open") { $(".wx-modal").classList.remove("wx-on"); send({ wx: "ir", id: "hero" }); return setPrevia(true); }
+    else if (id === "pub-close") return modal(false);
+    else if (id === "pub-open") { modal(false); send({ wx: "ir", id: "hero" }); return setPrevia(true); }
     paint(); sync();
   });
   paint(); fit();

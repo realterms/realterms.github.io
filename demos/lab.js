@@ -12,6 +12,22 @@ export async function openDemo(card, button) {
     controller = new AbortController(),
     signal = controller.signal;
   document.body.append(d);
+  if (matchMedia("(max-width:600px)").matches) {
+    // Móvil: la barra «Quiero algo así» se recoge al bajar, vuelve al subir y se aparta con el teclado.
+    let hold = 0;
+    const last = new WeakMap(), field = "input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable]";
+    d.addEventListener("scroll", (e) => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      const y = t.scrollTop, p = last.get(t) ?? 0; last.set(t, y);
+      // Tras recoger o mostrar la barra el alto útil cambia y el navegador reajusta el scroll: se ignora un momento para no rebotar.
+      if (Math.abs(y - p) > 6 && performance.now() > hold) {
+        const off = y > p && y > 48;
+        if (off !== d.classList.contains("endoff")) { d.classList.toggle("endoff", off); hold = performance.now() + 350; }
+      }
+    }, { capture: true, passive: true, signal });
+    d.addEventListener("focusin", (e) => { if (e.target.matches?.(field)) d.classList.add("kbd"); }, { signal });
+    d.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement?.matches?.(field)) d.classList.remove("kbd"); }, 60), { signal });
+  }
   d.onclose = () => {
     controller.abort();
     d.remove();
@@ -89,9 +105,10 @@ export async function openDemo(card, button) {
     if (signal.aborted) return;
     d.style.visibility = "";
     d.querySelector("button").focus();
-    const dev = { PISO: "app", TIENDA: "app", RESPUESTA: "app", CITAS: "app", CARTA: "app", PRESUPUESTO: "app", LANDING: "phone", TELEFONO: "phone", WEB: "app", CRM: "laptop", DATOS: "laptop", AUTO: "laptop", AGENDA: "laptop", GOOGLE: "laptop" }[key];
+    const dev = { PISO: "app", TIENDA: "app", RESPUESTA: "app", CITAS: "app", CARTA: "app", PRESUPUESTO: "app", LANDING: "app", TELEFONO: "phone", WEB: "app", CRM: "laptop", DATOS: "laptop", AUTO: "laptop", AGENDA: "laptop", GOOGLE: "laptop" }[key];
     if (dev) d.dataset.dev = dev;
-    celebrate(root, signal);
+    // Las demos premium traen su propia confirmación; el confeti común solo para las demás.
+    if (!["CITAS", "LANDING", "TIENDA", "WEB", "PRESUPUESTO", "CARTA"].includes(key)) celebrate(root, signal);
     const mod = await import("./" + key + ".js");
     if (!signal.aborted)
       await mod.default({ root, $, show, on, later, signal });

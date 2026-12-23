@@ -38,8 +38,8 @@ ul,ol{list-style:none}
 .lb-hero h1{font-size:clamp(38px,5.2cqw,62px);line-height:1}
 .lb-hero h1 em{color:var(--acc)}
 .lb-hero p{color:var(--mute);max-width:38ch}
-.lb-hero-img{min-height:320px;position:relative}
-.lb-hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lb-hero-img{min-height:320px;position:relative;background:#2A241F}
+.lb-hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .lb-primary{background:var(--ink);color:#fff;min-height:50px;padding:0 26px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .lb-primary:hover:not(:disabled){background:var(--acc);color:#fff}
 .lb-ghost{border:1px solid var(--line);background:#fff;min-height:44px}
@@ -103,12 +103,12 @@ ul,ol{list-style:none}
 .lb-lines li span:last-child{white-space:nowrap;color:var(--mute)}
 .lb-kv.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;align-items:baseline;font-size:15px;font-weight:700}
 .lb-kv.total b{font:400 32px/1 var(--serif)}
-.lb-details{grid-column:1/-1;padding:26px 0 40px}
+.lb-details{padding:26px 0 40px}
 .lb-details h2{font-size:34px;margin-bottom:16px}
 .lb-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:40px}
 .lb-gallery button{display:block;padding:0;border-radius:18px;text-align:left;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .lb-gallery button:hover:not(:disabled){background:#fff;box-shadow:0 16px 30px -22px rgba(70,45,20,.5)}
-.lb-gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#EEE8DF}
+.lb-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;background:#EEE8DF}
 .lb-gallery span{display:block;padding:12px 14px;font-size:13px;line-height:1.4}
 .lb-gallery span small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .lb-faq details{border-top:1px solid var(--line)}
@@ -129,7 +129,7 @@ ul,ol{list-style:none}
 .lb-veil{position:absolute;inset:0;background:rgba(28,22,16,.4);z-index:6;opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s}
 .lb-drawer{position:absolute;top:0;bottom:0;right:0;width:min(430px,100%);z-index:7;background:var(--bg);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;box-shadow:-20px 0 50px -30px rgba(0,0,0,.5)}
 &.open .lb-veil{opacity:1;visibility:visible}
-&.open .lb-drawer{transform:none;visibility:visible}
+&.open .lb-drawer{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .lb-dh{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
 .lb-dh h2{font-size:28px}
 .lb-x{width:42px;height:42px;padding:0;display:grid;place-items:center}
@@ -237,6 +237,9 @@ const narrow = `
 .lb-f input,.lb-f select,.lb-code input{font-size:16px}
 .lb-done h1{font-size:36px}
 .lb-toast{top:auto;bottom:150px}
+.lb-band{font-size:11px;line-height:1.35}
+.lb-sel{flex:1 1 0}
+.lb-sel select{width:100%}
 `;
 // Antepone el ámbito a cada selector (& = la propia raíz).
 const scope = (css) => css.replace(/(^|\n)([^@\n{}][^{}\n]*)\{/g, (_, nl, sel) =>

@@ -50,6 +50,8 @@ const css = `
 .mg .rot>img.tb{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.78) saturate(.9);border-radius:50%;box-shadow:0 40px 80px rgba(0,0,0,.55)}
 .mg .rot .ring{position:absolute;inset:6.5%;border-radius:50%;border:1px dashed rgba(255,230,200,.12)}
 #lab .mg .dish{position:absolute;width:38%;height:38%;margin:-19% 0 0 -19%;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
+#lab .mg .dish:hover,#lab .mg .dish:focus{background:none!important;box-shadow:none!important;transform:scale(1.05)}
+#lab .mg .dish.on:hover{transform:scale(1.36)}
 .mg .dish img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 22px rgba(0,0,0,.5))}
 .mg .dish:not(.on){filter:brightness(.62) saturate(.8)}
 .mg .dish.on{transform:scale(1.32);z-index:2}

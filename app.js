@@ -1,1 +1,81 @@
-const e=document.querySelector("#aviso");let t=!1;document.querySelectorAll(".dm").forEach(o=>{o.addEventListener("click",async r=>{if(r.ctrlKey||r.metaKey||r.shiftKey||r.altKey)return;if(r.preventDefault(),t)return;t=!0;const n=o.previousElementSibling.querySelector("strong").textContent;let c=!1;try{c=await Promise.race([navigator.clipboard.writeText(n).then(()=>!0),new Promise(e=>setTimeout(()=>e(!1),1500))])}catch{}e.textContent=c?n+" se ha copiado. Pégala en el chat.":"Escribe "+n+" a mano en el chat de Instagram.",setTimeout(()=>{t=!1,e.textContent="",location.assign(o.href)},c?1600:2400)})});const o=document.querySelector("dialog"),r=o.querySelector("video"),n=document.querySelector("#ver"),c=matchMedia("(prefers-reduced-motion: reduce)");n.hidden=!1,n.onclick=()=>{o.showModal(),r.poster||(r.poster=r.dataset.poster,r.querySelectorAll("source").forEach(e=>e.src=e.dataset.src),r.load()),r.loop=!c.matches,r.play().catch(()=>{})},o.onclose=()=>r.pause(),o.onclick=e=>{e.target===o&&o.close()};const a=document.querySelector("#escena"),s=e=>new Promise((t,o)=>{const r=document.createElement("script");r.onload=t,r.onerror=o,r.src=e,document.head.append(r)});let i=!1;function l(){i||(i=!0,async function(){const e=document.createElement("canvas"),t=e.getContext("webgl2",{alpha:!0,antialias:!0});t&&import("./vendor/scene.js").then(o=>o.mount(a,e,t,c)).catch(()=>e.remove()),c.matches||(await s("vendor/gsap.min.js"),await s("vendor/ScrollTrigger.min.js"),gsap.registerPlugin(ScrollTrigger),gsap.matchMedia().add("(prefers-reduced-motion:no-preference)",()=>{gsap.to(a,{yPercent:5,ease:"none",scrollTrigger:{trigger:a,start:"center center",end:"bottom top",scrub:!0}}),gsap.from("#servicios h2",{x:-12,ease:"none",scrollTrigger:{trigger:"#servicios",start:"top bottom",end:"top 55%",scrub:!0}})}))}().catch(()=>{}))}for(const e of["pointermove","pointerdown","keydown","scroll"])window.addEventListener(e,l,{once:!0,passive:!0});c.addEventListener("change",l),window.addEventListener("load",()=>setTimeout(l,3200));const d=document.querySelector(".rail"),u=d.querySelector("nav"),[m,p,h]=d.querySelectorAll("button"),g=Array.from(document.querySelectorAll(".cards article"),t=>{const o=document.createElement("button");o.className="try",o.textContent="s-piso"===t.id?"Ver piso en 3D":"Ver demo",o.setAttribute("aria-haspopup","dialog"),o.onclick=async()=>{try{(await(import("./demos/lab.js"))).openDemo(t,o)}catch{e.textContent="No se ha podido cargar. Comprueba tu conexión y vuelve a intentarlo."}},t.querySelector(".order").before(o);const r=document.createElement("a");return r.href="#"+t.id,r.textContent=t.querySelector("h3").textContent,u.append(r),r});function v(e){const t=g.map(e=>e.offsetLeft),o=u.scrollLeft,r=u.scrollWidth-u.clientWidth,n=e>0?o>=r-2?0:t.find(e=>e>o+2)??r:o<=2?r:t.filter(e=>e<o-2).pop()??0;u.scrollTo({left:n,behavior:c.matches?"instant":"smooth"})}d.hidden=!1;let f,y=!1;function b(e){clearInterval(f),f=e?setInterval(()=>{y&&!document.hidden&&v(1)},3500):null,h.setAttribute("aria-label",e?"Pausar carrusel":"Reproducir carrusel"),h.querySelector("path").setAttribute("d",e?"M8 5v14M16 5v14":"M6 4l13 8-13 8z")}new IntersectionObserver(([e])=>{y=e.isIntersecting}).observe(d),m.onclick=()=>{b(!1),v(-1)},p.onclick=()=>{b(!1),v(1)},h.onclick=()=>b(!f);for(const e of["focusin","pointerdown","wheel"])u.addEventListener(e,()=>b(!1),{passive:!0});function w(){h.hidden=c.matches,b(!c.matches)}c.addEventListener("change",w),w();
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const body = document.body;
+
+/* ---------- copiar palabra + abrir chat ---------- */
+const toast = $(".toast");
+let tt;
+function say(msg) { toast.textContent = msg; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3600); }
+async function copy(k) {
+  try { await navigator.clipboard.writeText(k); return true; }
+  catch { const t = document.createElement("textarea"); t.value = k; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); return ok; }
+}
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest("a[data-k]");
+  if (!a) return;
+  const k = a.dataset.k, ok = await copy(k);
+  say(ok ? `Copiado «${k}». Pégalo en el chat y envíalo.` : `Escribe «${k}» en el chat de Instagram.`);
+});
+
+/* ---------- demos ---------- */
+let lab;
+async function openCard(card, button) {
+  lab ??= import("./demos/lab.js");
+  (await lab).openDemo(card, button);
+}
+$$(".svc .try").forEach((b) => b.addEventListener("click", () => openCard(b.closest(".svc"), b)));
+
+/* ---------- entrada (una sola secuencia) ---------- */
+function entrance() {
+  if (body.dataset.in) return; body.dataset.in = "1";
+  const els = $$(".pre");
+  if (RM || !Element.prototype.animate) { els.forEach((el) => (el.style.opacity = 1)); return; }
+  const E = "cubic-bezier(.2,.8,.2,1)";
+  const A = (el, k, op) => { const a = el.animate(k, { fill: "both", easing: E, ...op }); a.onfinish = () => { try { a.commitStyles(); } catch {} a.cancel(); }; };
+  $$(".tag").forEach((t, i) => A(t, [{ opacity: 0, transform: "translateY(-40px) rotate(-4deg)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 120 + i * 80, easing: "cubic-bezier(.3,1.5,.5,1)" }));
+  A($(".wm"), [{ opacity: 0, transform: "translateY(60px)", clipPath: "inset(100% 0 0 0)" }, { opacity: 1, transform: "none", clipPath: "inset(0)" }], { duration: 1100, delay: 200 });
+  A($(".script"), [{ opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 900, delay: 900, easing: "cubic-bezier(.5,0,.3,1)" });
+  A($(".h-txt"), [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 800, delay: 450 });
+}
+const paco = $(".paco");
+Promise.race([Promise.all([document.fonts.ready, paco.complete ? 1 : new Promise((r) => (paco.onload = paco.onerror = r))]), new Promise((r) => setTimeout(r, 2500))]).then(() => requestAnimationFrame(entrance));
+setTimeout(entrance, 4000);
+addEventListener("scroll", () => body.classList.toggle("past", scrollY > innerHeight * 0.6), { passive: true });
+
+/* ---------- ¿qué negocio tienes? ---------- */
+const SECT = {
+  inmo: { n: "una inmobiliaria", k: ["PISO", "WEB", "RESPUESTA", "CRM", "LANDING", "GOOGLE"] },
+  clinica: { n: "una clínica o centro", k: ["CITAS", "AGENDA", "RESPUESTA", "TELEFONO", "WEB", "GOOGLE"] },
+  resto: { n: "un restaurante o bar", k: ["CARTA", "CITAS", "RESPUESTA", "GOOGLE", "TELEFONO", "WEB"] },
+  tienda: { n: "una tienda", k: ["TIENDA", "RESPUESTA", "GOOGLE", "LANDING", "AUTO", "DATOS"] },
+  reformas: { n: "reformas y oficios", k: ["PRESUPUESTO", "WEB", "RESPUESTA", "CRM", "GOOGLE", "AUTO"] },
+};
+const LABEL = { inmo: "Inmobiliaria", clinica: "Clínica o centro", resto: "Restaurante o bar", tienda: "Tienda", reformas: "Reformas y oficios", otro: "Todos" };
+const grid = $(".grid"), cards = $$(".svc", grid), filt = $(".filt"), lead = $("#sv-lead"), LEAD0 = lead.textContent;
+filt.innerHTML = Object.keys(LABEL).map((k) => `<button type="button" data-sec="${k}" aria-pressed="false">${LABEL[k]}</button>`).join("");
+function pick(sec, jump) {
+  const S = SECT[sec];
+  cards.forEach((c) => { const key = c.id.slice(2).toUpperCase(), r = S ? S.k.indexOf(key) : -1; c.classList.toggle("match", r >= 0); c.style.order = r >= 0 ? r : 100 + +c.dataset.i; });
+  lead.textContent = S ? `Para ${S.n}, empieza por estas ${S.k.length}. Ábrelas y pruébalas como si fueras tu cliente. Debajo tienes el resto.` : LEAD0;
+  $$("[data-sec]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === sec));
+  try { S ? localStorage.setItem("rt-sec", sec) : localStorage.removeItem("rt-sec"); } catch {}
+  if (jump) $("#servicios").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) pick(b.dataset.sec, !!b.closest(".pick")); });
+try { const s = localStorage.getItem("rt-sec"); if (SECT[s]) pick(s, false); } catch {}
+
+/* ---------- manifiesto palabra a palabra ---------- */
+const mf = $("#mf");
+const Y = /^(contestan,|reservan|cobran|por|ti,)$/;
+mf.innerHTML = mf.textContent.trim().split(/\s+/).map((w, i, a) => `<span class="w${Y.test(w) && i > a.length - 18 ? " y" : ""}">${w}</span>`).join(" ");
+const words = $$(".w", mf);
+function lit() {
+  const r = mf.getBoundingClientRect(), vh = innerHeight;
+  const t = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
+  const n = RM ? words.length : Math.round(t * words.length);
+  words.forEach((w, i) => w.classList.toggle("lit", i < n));
+}
+addEventListener("scroll", lit, { passive: true }); lit();

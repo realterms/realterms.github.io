@@ -411,3 +411,47 @@
 #lab{position:fixed}
 @media (prefers-reduced-motion:reduce){#lab .desk > *{animation:none}#lab .okpop *{animation-duration:.01s!important}}
 #lab[data-dev="phone"] canvas{background:radial-gradient(ellipse 36% 8% at 50% 80%,rgba(70,45,20,.30),transparent 72%),radial-gradient(circle at 50% 28%,#fffaf0 0,#f1dfc2 58%,#dcc49f 100%)!important;box-shadow:inset 0 -30px 40px -30px rgba(0,0,0,.18)}
+
+/* ===== Claude: fuentes de las demos heredadas ===== */
+@font-face{font-family:Fredoka;src:url(../fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+#lab{border:0;border-radius:24px;padding:0;box-shadow:0 40px 120px rgba(0,0,0,.55)}
+#lab::backdrop{background:rgba(10,14,12,.72);backdrop-filter:blur(6px)}
+
+/* ===== Claude: demos "app" a pantalla completa ===== */
+#lab[data-dev="app"]{background:#0f1311;color:#fff}
+#lab[data-dev="app"] .bar{background:#0f1311;color:#fff}
+#lab[data-dev="app"] .bar small{color:rgba(255,255,255,.7)}
+#lab[data-dev="app"] .bar button{background:#fff;color:#111}
+#lab[data-dev="app"] .bar .btn{background:#ffd60a;color:#111}
+#lab[data-dev="app"] .desk{padding:0;overflow:hidden;justify-self:center;width:min(440px,100%);height:100%;border-radius:30px;margin:0 0 6px;box-shadow:0 0 0 9px #050606,0 0 0 10px #3b423e;position:relative;background:#000}
+@media (max-width:600px){#lab[data-dev="app"] .desk{border-radius:0;box-shadow:none;width:100%;margin:0}#lab[data-dev="app"]{width:100vw;height:100dvh;border-radius:0}}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;font-family:"Inter Tight",Nunito,sans-serif;-webkit-font-smoothing:antialiased}
+.app button{font-family:inherit!important}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.app .sheet.on{transform:none}
+.app .sheet h4{font:800 22px/1.1 "Inter Tight";letter-spacing:-.02em}
+.app .grab{display:block;width:44px;height:5px;border-radius:3px;background:#d8d8d8;margin:-8px auto 14px}
+.app .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.app .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.app .chips::-webkit-scrollbar{display:none}
+#lab .app .chip{flex:none;min-height:42px;padding:8px 15px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:inherit;font:700 15px/1 "Inter Tight"!important;backdrop-filter:blur(10px);box-shadow:none;transition:background .3s,color .3s,transform .2s}
+#lab .app .chip[aria-pressed="true"]{background:#fff;color:#111}
+#lab .app .cta{width:100%;min-height:54px;border:0;border-radius:16px;background:#111;color:#fff;font:800 17px/1 "Inter Tight"!important;box-shadow:none;transition:transform .2s,background .3s}
+#lab .app .cta:active{transform:scale(.98)}
+.app .ok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 0 4px}
+.app .ok svg{width:64px;height:64px}
+.app .ok circle{fill:#1db954}
+.app .ok path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:okd .5s .15s ease-out forwards}
+@keyframes okd{to{stroke-dashoffset:0}}
+.app .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+#lab[data-dev="app"] .bar{padding:10px 14px}
+#lab[data-dev="app"] .bar:first-child button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;flex:none;align-self:center;display:grid;place-items:center}
+#lab[data-dev="app"] .bar h2{font:800 19px/1.1 "Inter Tight";letter-spacing:-.02em}
+#lab .app canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+#lab{margin:auto}
+#lab .bar:first-child button{width:44px;height:44px;min-height:0;flex:none;align-self:center;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;color:#111;border:1px solid rgba(0,0,0,.12)}
+#lab .bar:first-child button svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:2.4;stroke-linecap:round}
+#lab .bar.end .btn{background:#ffd60a;color:#111;box-shadow:0 3px 0 #b89a00;min-height:46px;padding:0 20px}
+#lab .bar h2{font-family:"Inter Tight",sans-serif;font-weight:800;letter-spacing:-.02em}

@@ -111,7 +111,7 @@ const css = `
 .gd .ok{width:52px;height:52px;border-radius:50%;background:#e3efe7;display:grid;place-items:center;margin-bottom:12px}
 .gd .ok svg{width:26px;height:26px;fill:none;stroke:var(--g);stroke-width:2.6}
 @media (max-width:760px){
-  .gd .hd{height:52px;padding:0 12px}.gd .tt,.gd .pv span{display:none}.gd .lg b{font-size:15px}
+  .gd .hd{height:52px;padding:0 12px}.gd .tt,.gd .pv span{display:none}.gd .lg b{font-size:15px}.gd .lg{flex:1}.gd .lg>div{min-width:0}.gd .lg small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gd .st{flex:none}
   .gd .sty{position:static;margin:10px 12px 0;justify-content:space-between;box-shadow:none;background:#fff;padding:6px}
   #lab .gd .sty button{width:auto;flex:1}.gd .sty img{width:100%;height:46px}

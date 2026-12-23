@@ -1,0 +1,10 @@
+/* Tokens comunes de las demos RealTerms. El acento se cambia por demo con --ux-acc. */
+.ux{
+  --ux-bg:#f8f8f7;--ux-card:#fff;--ux-line:#e7e7e4;--ux-line2:#d6d6d1;--ux-soft:#f0f0ed;
+  --ux-ink:#1b1d1c;--ux-text:#454a47;--ux-mute:#6b706d;--ux-faint:#a3a7a4;
+  --ux-acc:#1f6f5c;--ux-acc-d:#175646;--ux-acc-s:#e6f1ee;--ux-danger:#b3372f;--ux-danger-s:#fbeceb;--ux-warn-s:#fdf3dc;
+  --ux-1:4px;--ux-2:8px;--ux-3:12px;--ux-4:16px;--ux-5:24px;--ux-6:32px;
+  --ux-r1:8px;--ux-r2:12px;--ux-r3:16px;
+  --ux-sh1:0 1px 2px rgba(20,24,22,.06);--ux-sh2:0 18px 48px -12px rgba(20,24,22,.28),0 2px 8px rgba(20,24,22,.08);
+  --ux-t1:120ms;--ux-t2:200ms;--ux-t3:320ms;--ux-ease:cubic-bezier(.2,.8,.2,1);
+}

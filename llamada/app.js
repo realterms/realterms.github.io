@@ -1,0 +1,8 @@
+const z=$('zona');const PR=[['¿Qué le pasa al coche?',['Ruido al frenar','No arranca','Toca revisión']],['¿Cuándo te viene bien traerlo?',['Mañana','Esta semana','Me da igual']]];let r=[];
+function pant(ic,t,s,vib){z.replaceChildren();const c=el('div','tel',null,z);el('div','ico'+(vib?' r':''),ic,c).setAttribute('aria-hidden','true');el('h2','',t,c);el('p','',s,c);return c}
+function inicio(){turno++;r=[];bot('Llamar a tu taller','lla',llama,pant('L','Luis tiene una avería','Va a llamar a tu taller. Tú estás debajo de un coche.'))}
+function llama(){turno++;pant('T','Llamando a tu taller…','Suena, y no lo coge nadie.',true);luego(2200,()=>{const d=pant('T','«Ahora no podemos atenderte. Pulsa 1 y te escribimos por WhatsApp.»','Esto es lo que oye tu cliente.');bot('1','tecla',chat,d);bot('Colgar','col',inicio,d)})}
+function chat(){turno++;z.replaceChildren();const c=el('div','chat',null,z),h=el('div','cab','Tu taller',c);el('small','','Asistente automático',h);el('div','men',null,c).id='men';el('div','pie',null,c).id='pie';msg('m','¡Hola! Soy el asistente automático del taller. Te hago dos preguntas y te llaman.');luego(800,()=>pre(0))}
+function pre(i){msg('m',PR[i][0]);const p=$('pie');p.replaceChildren();const f=el('div','chips',null,p);PR[i][1].forEach(o=>bot(o,'',()=>{r.push(o);msg('m y',o);p.replaceChildren();luego(700,()=>i?fin():pre(1))},f))}
+function fin(){msg('m','Apuntado. El taller te confirma la hora.');luego(800,()=>{aviso('Lo que te llega a ti',`Luis. ${r[0]}. Le viene bien: ${r[1].toLowerCase()}. Pendiente de que le confirmes.`);bot('Probar otra vez','big li',inicio,$('pie'))})}
+inicio();

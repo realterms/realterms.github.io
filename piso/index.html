@@ -1,0 +1,35 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9wwE88QcKgCdktNwEZagQPKckeYhS/vS5Q32/bzTOW4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=referrer content=no-referrer>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Casa Brisa · Demo 3D de Demosala</title>
+<link rel="icon" href="assets/avatar.svg">
+<link rel="stylesheet" href="piso.css">
+<script>if(new URLSearchParams(location.search).get('clean')==='1')document.documentElement.className='clean'</script>
+</head>
+<body>
+<canvas id="vista" aria-label="Visita en 3D. Arrastra para mirar y pulsa en el suelo para caminar."></canvas>
+<main id="ui">
+<header>
+<div class="firma"><img alt="" src="assets/avatar.svg" width="46" height="46"><div>Casa Brisa<small>Demo de Demosala</small></div></div>
+<div class="mandos">
+<div id="times" class="glass"></div>
+<button id="help" class="glass circle" aria-label="Cómo explorar" title="Cómo explorar">?</button>
+<button id="full" class="glass circle" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
+</header>
+<div id="pins"></div>
+<div id="joystick"><i></i></div>
+<div id="left">
+<button id="map" class="glass"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v10l-10 5-10-5zm0 0 10 5 10-5M12 12v10M7 9.5l10-5M7 9.5V14l5 2.5"/></svg><span>Maqueta</span></button>
+<button id="design" class="glass" aria-label="Acabados"><svg viewBox="0 0 24 24"><path d="M3 3h6v15a3 3 0 0 1-6 0zM9 10l6-6 4 4L8 20m5-5h8v6H6M6 17v1"/></svg><span>Acabados</span></button>
+</div>
+<nav id="rooms" class="glass" aria-label="Estancias"></nav>
+<a href="https://ig.me/m/demosala.es" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.5" cy="6.5" r=".65"/></svg>Quiero esto para mi negocio</a>
+<div id="notice" role="status"></div>
+<aside id="panel" hidden></aside>
+</main>
+<div id="load"><div>Casa Brisa<small>Preparando la visita <b>0%</b></small><progress max="100" value="0"></progress></div></div>
+<script type="module" src="visita.js"></script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VC7n5PtDVlwaPwWIwnuztrqDJF2k+ZC9TXw5kAhTctE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=referrer content=no-referrer>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183c34">
+<title>Jardín 3D · Demo de Demosala</title>
+<link rel="icon" href="./avatar.svg">
+<link rel="stylesheet" href="./style.css">
+<script>if(new URLSearchParams(location.search).get('clean')==='1')document.documentElement.classList.add('clean')</script>
+</head>
+<body>
+<canvas id="garden" aria-label="Jardín en tres dimensiones. Arrastra para girar, usa la rueda para acercarte y toca un elemento para editarlo."></canvas>
+<main id="ui">
+<header>
+<div class="brand"><img class="logo" src="./avatar.svg" alt=""><div><b>Demosala</b><span>Jardín 3D <small>Demo</small></span></div></div>
+<nav id="times" class="paper" aria-label="Hora del día"></nav>
+<div class="topActions"><button id="summary" class="paper" title="Resumen"></button><a class="cta" href="https://ig.me/m/demosala.es" target="_blank" rel="noopener noreferrer">Quiero esto para mi negocio</a></div>
+</header>
+<nav id="cam" aria-label="Cámara"></nav>
+<div id="pad" hidden></div>
+<aside id="panel" class="paper" hidden></aside>
+<div id="hint" role="status"></div>
+<footer>
+<div id="compare" class="paper"></div>
+<nav id="dock" class="paper" aria-label="Personalizar jardín"></nav>
+</footer>
+</main>
+<div id="load"><div>Demosala</div><span>Preparando el jardín</span><progress max="1" value=".02"></progress></div>
+<script type="module" src="./app.js"></script>
+</body></html>

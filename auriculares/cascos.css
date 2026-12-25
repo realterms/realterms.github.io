@@ -1,0 +1,12 @@
+@font-face{font-family:Titulo;src:url(../fuentes/bowlby.woff2)}@font-face{font-family:Texto;src:url(../fuentes/texto.woff2);font-weight:300 900}
+*{box-sizing:border-box;margin:0}html{background:#f3d9b8}body{font:700 19px/1.25 Texto,system-ui,sans-serif;color:#2a0d08}
+#pista{height:720vh;position:relative}#escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f3d9b8}
+#lienzo{position:absolute;inset:0;width:100%;height:100%}
+.gran{position:absolute;inset:0;display:grid;place-items:center;font:400 34vw/.7 Titulo;letter-spacing:-.05em;white-space:nowrap;will-change:transform,opacity;opacity:0}.a{color:#e8431c}.b{color:#ffe9c9;font-size:17vw}.c{color:#e8431c;font-size:40vw}
+header{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3vw,48px)}header b{font:400 30px/1 Titulo}header span{font-size:15px}
+.nota{position:absolute;left:clamp(18px,3vw,48px);bottom:clamp(28px,6vh,64px);font:400 clamp(24px,2.6vw,42px)/1.02 Titulo;transition:opacity .3s}
+#piezas{list-style:none;padding:0;position:absolute;left:0;right:0;bottom:9vh;display:flex;justify-content:center;flex-wrap:wrap;gap:10px 12px;color:#fff6e8}
+#piezas li{background:#2a0d08;border-radius:99px;padding:9px 18px 10px;font-size:clamp(15px,1.35vw,22px);transform:translateY(45vh) rotate(12deg);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}#piezas li.si{transform:none}
+.final{position:absolute;left:0;right:0;bottom:7vh;display:flex;gap:18px 30px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;opacity:0;transform:translateY(40px);transition:.4s;pointer-events:none;visibility:hidden}.final.si{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.final p{font:400 clamp(20px,2vw,32px)/1.05 Titulo}.final a{background:#2a0d08;color:#fff6e8;text-decoration:none;font:400 clamp(19px,1.7vw,27px)/1 Titulo;padding:20px 30px 22px;border-radius:16px}.final a:focus-visible{outline:4px solid #fff;outline-offset:4px}
+@media(min-width:900px){.final{justify-content:space-between;padding:0 clamp(18px,3vw,48px);text-align:left}.final p{max-width:9em}}

@@ -1,5 +1,0 @@
-window.TIENDA=(()=>{const h=[];for(const y of[-1,1])for(const x of[-1,0,1])h.push([.5+x*2.4/8.8,.3693+y*1.225/8.8,0]);
-return{nombre:'Bocado',fondo:'mmm bocado',pasos:['Elige un bombón','Sigue, te caben 6','¡Qué pinta! Ciérrala'],ticket:'Tu caja',cerrar:'Cerrar la caja',aviso:'Demo de Demosala. Tienda y precios de ejemplo.',precioBase:4,lineaBase:'Caja regalo',tono:420,vaiven:9,oy:.5,px:.183,py:.098,cy:.2377,huecos:h,orden:[0,1,2,3,4,5],
-piezas:[['corazon','Fresa roja',3],['remolino','Remolino',2],['pistacho','Pistacho',3],['naranja','Naranja',3],['oro','Oro',4],['trufa','Trufa',2],['fresa','Fresa y nata',3],['cuadrado','Praliné',2],['blanco','Blanco',3],['avellana','Avellana',2]],
-ancha:{w:1600,h:900,t:120,t2:168,lista:170,pinza:1,fondo:[-30,660],fondoT:380,h1:[52,54],h1T:190,paso:[64,285],vit:[18,370,660],caja:[692,235,670],tapa:[677,220,701],ticket:[1370,60,214],cta:[64,775],demo:[64,860]},
-vertical:{w:800,h:1500,t:142,t2:188,lista:0,pinza:.8,fondo:[-20,1150],fondoT:300,h1:[36,60],h1T:112,paso:[44,205],vit:[14,1030,772],caja:[20,275,760],tapa:[3,258,794],ticket:[500,30,260],cta:[36,890],demo:[36,1430]}}})();

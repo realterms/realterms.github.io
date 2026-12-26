@@ -32,7 +32,7 @@ const actos=[...document.querySelectorAll('.acto')].map(E=>{
  B.addEventListener('keydown',e=>{const d={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5,Home:-100,End:100}[e.key];if(d){e.preventDefault();mano();anda();pon(p+d)}});
  g.addEventListener('keydown',e=>{const d={ArrowLeft:-8,ArrowRight:8}[e.key];if(d){e.preventDefault();if(modo!=='mano')gira(true);ang+=d}});
  pon(100);
- new IntersectionObserver(l=>{if(l[0].isIntersecting)prepara()},{rootMargin:'110% 0px'}).observe(E);
+ new IntersectionObserver(l=>{if(l[0].isIntersecting)prepara()},{rootMargin:'70% 0px'}).observe(E);
  new IntersectionObserver(l=>{visible=l[0].intersectionRatio>.55;if(visible&&modo==='espera'){modo='foto';let ya=false;const va2=()=>{if(!ya){ya=true;if(!tocado)presenta()}};v.readyState>2?va2():(v.addEventListener('canplay',va2,{once:true}),setTimeout(va2,6000))}else if(modo==='pelicula')visible?anda():v.pause()},{threshold:[0,.55,.6]}).observe(E);
  let c=0;return()=>{if(!visible)return;if(modo==='mano'){if(!arr){ang+=vel;vel*=.95;if(Math.abs(vel)<.02)vel=0}pinta()}else if(++c%4===0&&v.readyState>1)orla(v,v.videoWidth,v.videoHeight)}});
 (function sigue(){for(const a of actos)a();requestAnimationFrame(sigue)})();

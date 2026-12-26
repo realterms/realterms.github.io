@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Design your stamp</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong id="shop"></strong><a href="#quote">Request a quote</a></header>
+<main>
+ <section class="stage" aria-label="Live preview">
+  <h1>Design it. Stamp it.</h1>
+  <div class="paper" id="paper"><div id="print" role="img" aria-label="Your stamp impression"></div><div class="tool" id="tool" aria-hidden="true"><i class="knob"></i><i class="neck"></i><i class="body"></i><i class="base"></i></div></div>
+  <div class="under"><p id="dims"></p><button id="press" type="button">Stamp it</button></div>
+ </section>
+ <section class="panel" aria-label="Stamp options">
+  <fieldset><legend>Model</legend><div id="types" class="types"></div></fieldset>
+  <fieldset><legend>Size</legend><div id="sizes" class="chips"></div></fieldset>
+  <fieldset><legend>Ink</legend><div id="inks" class="inks"></div></fieldset>
+  <fieldset><legend>Text</legend>
+   <label>Line 1<input id="l1" maxlength="30" autocomplete="off"></label><label>Line 2<input id="l2" maxlength="34" autocomplete="off"></label><label>Line 3<input id="l3" maxlength="34" autocomplete="off"></label>
+   <label class="row"><input type="checkbox" id="frame" checked> Border</label></fieldset>
+  <fieldset><legend>Logo and signature</legend>
+   <div class="files"><label class="btn">Add a logo<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" class="btn" id="nologo" hidden>Remove logo</button></div>
+   <p class="hint">Your logo turns into one ink colour. It stays on your device.</p>
+   <canvas id="pad" width="640" height="200" aria-label="Sign here with your finger or mouse"></canvas>
+   <div class="files"><span class="hint">Sign above with your finger or mouse</span><button type="button" class="btn" id="nosign">Clear signature</button></div></fieldset>
+  <section id="quote" class="quote"><h2>Your request</h2><dl id="sum"></dl>
+   <div class="files"><button type="button" class="go" id="wa">Send by WhatsApp</button><button type="button" class="go alt" id="mail">Send by email</button></div><p class="hint" id="msg" role="status"></p></section>
+ </section>
+</main>
+<footer id="note"></footer>
+<script src="catalog.js"></script><script src="app.js"></script>
+</body></html>

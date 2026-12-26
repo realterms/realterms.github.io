@@ -1,0 +1,22 @@
+<!doctype html><html lang=es><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content=noindex><meta name=referrer content=no-referrer><meta name=theme-color content="#c4271a"><title>Carta digital de ejemplo | Demosala</title><link rel=icon href=../mesa/avatar.svg><link rel=modulepreload href=app.js><link rel=preload href=fonts/anton.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=carta.css></head><body>
+<div id=ola aria-hidden=true></div>
+<header><p class=marca><b>Tu restaurante</b><span id=tEj>Carta de ejemplo de Demosala</span></p><div id=idi role=group aria-label=Idioma></div></header>
+<main id=esc>
+<div id=plato>
+<h1 id=nom aria-live=polite></h1>
+<img id=foto src=assets/pizza.webp alt="" width=640 height=640>
+<canvas id=c tabindex=0 role=img aria-label="Plato en 3D. Arrástralo para girarlo"></canvas>
+<svg id=hilos aria-hidden=true></svg><div id=eti aria-hidden=true></div>
+<p id=sello aria-hidden=true></p>
+</div>
+<section id=info><p id=sub></p><p id=pre></p><ul id=ale></ul>
+<div class=ac><button id=mesa type=button></button><button id=lleva type=button aria-pressed=false></button></div></section>
+<nav id=tira></nav>
+<div class=pie><button id=todo type=button></button><button id=dueno type=button></button></div>
+</main>
+<section id=carta class=hoja inert><div class=cab><h2 id=cT></h2><button class=x type=button data-x>×</button></div><div id=fil role=group></div><div id=rej></div></section>
+<section id=pan class="hoja baja" inert><div class=cab><h2 id=dT></h2><button class=x type=button data-x>×</button></div><p id=dP></p><div class=fila><span id=dA></span><div class=paso><button id=menos type=button>−</button><output id=dV></output><button id=mas type=button>+</button></div></div><div class=fila><span id=dB></span><button id=ago type=button role=switch aria-checked=false></button></div><p id=dN class=peq></p></section>
+<section id=ra class=hoja inert><div class=cab><h2 id=rT></h2><button class=x type=button data-x>×</button></div><div id=visor></div><div class=ract><button id=cam type=button></button><p id=rP></p><button id=copia type=button hidden></button><div id=qr hidden></div></div></section>
+<footer><a id=quiero href="https://ig.me/m/demosala.es" rel="noopener noreferrer"></a><a id=cre href=creditos.html></a></footer>
+<script type=module src=app.js></script>
+</body></html>
